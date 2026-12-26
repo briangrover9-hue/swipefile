@@ -1,6 +1,8 @@
 # Swipe File
 
-[![npm](https://img.shields.io/npm/v/swipefile)](https://www.npmjs.com/package/swipefile) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![npm](https://img.shields.io/npm/v/swipefile)](https://www.npmjs.com/package/swipefile) [![check](https://github.com/briangrover9-hue/swipefile/actions/workflows/check.yml/badge.svg)](https://github.com/briangrover9-hue/swipefile/actions/workflows/check.yml) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+![A hand-drawn folder labeled swipe file, holding a saved article, a post and a video](https://raw.githubusercontent.com/briangrover9-hue/swipefile/main/docs/hero.png)
 
 Your favorite ideas, on hand when you build.
 
@@ -10,6 +12,30 @@ Read how it works: [The AI Automation I'd Set Up First](https://briangrover.ai/b
 You save posts, articles, reports and videos because something in them is worth using later. Then later comes, and you can't find them or don't think to look. This gives your AI agent that memory. Once a day it opens everything new you saved, reads it or watches it, and files the ideas worth using in a playbook sorted by what they're for. When you start building something, your agent reads the playbook first and brings the ideas that apply.
 
 It works in Claude Code, Cursor and Codex. It needs Node 20 or newer, and ffmpeg if you save video.
+
+## Moments it is built for
+
+You saw a post at midnight that was exactly what you needed, and by morning you couldn't remember what it said. Swipe File opens what you save and writes the idea down, so it's there when you sit down to work.
+
+You sent yourself a link and told yourself you'd go back to it. Nobody goes back. Here an agent goes back for you, every morning.
+
+You're starting a pricing page, and somewhere you saved a great one. Before your agent builds, it reads the ideas you already picked and brings the ones that apply.
+
+You saved a ten-minute video for one idea in the middle of it. The agent pulls frames from the video, finds the idea, and tells you whether it's worth your time.
+
+You save a lot and use little. Each save gets a rating against what you're building right now, and about a third of mine come back as nothing to use.
+
+## Who it is for
+
+Anyone who builds with an AI agent and saves more than they use. You don't need to write code. You need an agent that can read files and run commands, and a habit of saving things you like.
+
+## Where you're needed
+
+Swipe File does the reading and the watching. Three things stay yours:
+
+- **Saying what you're building.** Every rating is judged against that list, so keep it current.
+- **The final call.** A rating is a first sort by a model. You decide what gets used.
+- **Editing the playbook.** Cut what you tried and dropped, and move the best to the top.
 
 ## Why "Swipe File"
 
@@ -78,7 +104,7 @@ Three ways to get saves in, and you can use all of them:
 
 **A note for every save**, at `library/items/<id>/note.md`. It says what the thing shows or argues, the one idea worth taking, how to use it with starting values, where it fits in what you're building, and what could go wrong. It also says how much was viewed, so you know when a note was written without seeing everything. Each note is tagged with the people, handles and topics in it, so you can ask for everything you saved from one person. There are two full examples in [`template/examples/`](template/examples/).
 
-**A verdict** on each: Adopt, Adapt, Reference only or Skip. It's judged against your own list of what you're building, so update that list in `library.config.json` when your work changes. Expect a lot of Skips. About a third of what I save turns out to be one.
+**A rating** on each, which the files call a verdict. Adopt means use it as shown. Adapt means the idea is right and needs changes. Reference only means it's worth knowing with nowhere to use it yet. Skip means there's nothing to use. It's judged against your own list of what you're building, so update that list in `library.config.json` when your work changes. Expect a lot of Skips. About a third of what I save turns out to be one.
 
 **A morning briefing**, at `library/briefing.md`. One screen with what you saved, what's worth using and what couldn't be opened.
 
@@ -135,6 +161,18 @@ A scheduled run on a laptop only fires while the laptop is awake and the app is 
 - **It never waits for a person.** If something can't be opened, the note says so and the run moves on.
 - **Notes are in the agent's own words**, with a link back to the author.
 
+## Cursor, Codex and Claude Code
+
+The install is the same for all three. It puts the skills where each one looks: `.agents/skills/` for Cursor and Codex, and `.claude/skills/` for Claude Code.
+
+What differs:
+
+- **Scheduling.** Claude's desktop app has scheduled tasks. In Cursor or Codex, use their own scheduler or run the sync by hand.
+- **Email.** Saving by email needs whichever email connector your agent offers.
+- **The no-prompt rule.** The installer lets this folder's own scripts run without asking in Claude Code. Other agents have their own approval settings.
+
+I run it in Claude Code. Cursor and Codex are not yet tested.
+
 ## What's in the folder
 
 ```
@@ -186,12 +224,19 @@ Start with the folder and one daily sync. Add the rest when you miss it.
 - **Verdicts are a model's judgment.** They're a first sort, and you make the call.
 - **Downloaded media is other people's work.** Keep your library private. The `.gitignore` leaves video and frames out of git.
 
-## Tests
+## Changing Swipe File
 
 ```bash
-npm test
+npm test          # the unit tests
+npm run verify    # pack it, install it into an empty folder, and try to break it
 ```
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) first. What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-MIT. Built by [Brian Grover](https://www.linkedin.com/in/briantgrover/).
+MIT.
+
+## Author
+
+Built by [Brian Grover](https://briangrover.ai/). The story behind it: [The AI Automation I'd Set Up First](https://briangrover.ai/builds/swipe-file/).
