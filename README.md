@@ -35,7 +35,15 @@ npx swipefile init my-swipe-file
 
 **Download the one skill.** Put [`skills/swipefile/SKILL.md`](skills/swipefile/SKILL.md) in your skills folder (`~/.claude/skills/swipefile/` for Claude Code), then say "set up a swipe file."
 
-**Clone.** Clone this repository and run `node bin/install.mjs init path/to/my-swipe-file`.
+**Clone.**
+
+```bash
+git clone https://github.com/briangrover9-hue/swipefile
+node swipefile/bin/install.mjs init my-swipe-file
+node my-swipe-file/scripts/doctor.mjs
+```
+
+Whichever way you pick, `my-swipe-file` is created in the folder you run the command from. Give a full path, such as `~/my-swipe-file`, to put it somewhere specific.
 
 ## First run
 
@@ -96,7 +104,7 @@ To connect a project, run this from your library folder:
 npx swipefile link ~/code/my-app
 ```
 
-It adds a short section to that project's `AGENTS.md` pointing at your library, so an agent working there knows to look. Running it again is safe.
+It adds a short section to that project's `AGENTS.md` pointing at your library, and makes sure Claude Code reads it through `CLAUDE.md`, so an agent working there knows to look. Running it again is safe.
 
 ## What a sync does
 

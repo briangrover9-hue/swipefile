@@ -5,8 +5,9 @@
 //   npx swipefile link <project folder> [--library <library folder>]
 //   npx swipefile doctor [<folder>]
 //
-// link    adds a short "Swipe File" section to another project's AGENTS.md (and to its CLAUDE.md when
-//         that file does not import AGENTS.md), so an agent working there pulls ideas from the library.
+// link    adds a short "Swipe File" section to another project's AGENTS.md, and makes sure Claude Code reads it:
+//         an existing CLAUDE.md (root or .claude/) gets the section too, and a project with none gets a CLAUDE.md
+//         that imports AGENTS.md.
 // init    copies the library into <folder>: the three skills (to .agents/skills/, where Cursor and Codex look,
 //         and to .claude/skills/, where Claude Code looks), the scripts, AGENTS.md, CLAUDE.md and an example note.
 //         It creates inbox.txt, inbox/, library.config.json and library/ once and never touches them again, so running
@@ -99,9 +100,15 @@ export function link(project, library, opts = {}) {
     done.push(`${has ? 'updated ' : 'wrote   '} ${name}`);
   };
   put('AGENTS.md', true);
-  // Claude Code reads CLAUDE.md. If the project has one that does not import AGENTS.md, add the block there too.
-  const claude = path.join(project, 'CLAUDE.md');
-  if (fs.existsSync(claude) && !/@AGENTS\.md/.test(fs.readFileSync(claude, 'utf8'))) put('CLAUDE.md', false);
+  // Claude Code reads CLAUDE.md, not AGENTS.md, in most setups. Every CLAUDE.md the project has (at its root or in
+  // .claude/) gets the block unless it already imports AGENTS.md. A project with neither gets a root CLAUDE.md that
+  // imports AGENTS.md, so the pointer is never written somewhere the agent will not read.
+  const claudeFiles = ['CLAUDE.md', path.join('.claude', 'CLAUDE.md')].filter((f) => fs.existsSync(path.join(project, f)));
+  for (const f of claudeFiles) if (!/@AGENTS\.md/.test(fs.readFileSync(path.join(project, f), 'utf8'))) put(f, false);
+  if (!claudeFiles.length) {
+    if (!opts.dryRun) fs.writeFileSync(path.join(project, 'CLAUDE.md'), '@AGENTS.md\n');
+    done.push('wrote    CLAUDE.md');
+  }
   return done;
 }
 

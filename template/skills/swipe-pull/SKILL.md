@@ -14,7 +14,7 @@ Find the library first. In the library folder itself it is `./library/`. In anot
 1. Say in one line what is being built: the surface, the audience, the format.
 2. Read `library/playbook.md`. Pick the entries that apply to this build, by section and by reading the "Use it for" lines. If the playbook is thin, search `library/index.md` for the topic as well.
 3. Open the note behind each pick (`library/items/<id>/note.md`), and look at its photos or contact sheets when it has them. A recipe makes more sense once you have seen the thing.
-4. Give the owner a short brief before building: three to seven ideas, each with what to do, the starting values, where it applies here, and the author and link. Lead with Adopt entries, then Adapt.
+4. Give the owner a short brief before building: up to seven ideas, each with what to do, the starting values, where it applies here, and the author and link. Lead with Adopt entries, then Adapt. Never pad. If one idea applies, give one, and say what the library has nothing on yet.
 5. For each idea, answer the note's "Before using it" questions for this exact use. An idea that suited one screen can hurt another, and saying "not here, because ..." is a useful answer.
 6. Build with the ideas the owner keeps. Credit the author in a comment or a source line when an idea is used closely.
 

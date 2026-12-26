@@ -11,7 +11,7 @@ Get this folder ready so `swipe-sync` can run without anyone watching. Ask only 
 
 ## Step 1: check the folder
 
-Run `node scripts/doctor.mjs`. If it reports Node older than 20, stop and say so. A missing ffmpeg is fine for now: tell the owner that videos need it and give the install line doctor printed.
+Run `node scripts/doctor.mjs`. On a fresh install it exits 1 with one item to fix, the empty "building" list. That is expected, and Step 2 fixes it. If it reports Node older than 20, stop and say so. A missing ffmpeg is fine for now: tell the owner that videos need it and give the install line doctor printed.
 
 ## Step 2: what are you building?
 
@@ -33,7 +33,7 @@ If they save YouTube or Vimeo links, tell them `yt-dlp` lets the sync read capti
 
 ## Step 4: file one link together
 
-Ask for one link they saved recently, add it to `inbox.txt`, and run the `swipe-sync` skill while they watch. Show them the note it wrote, the row in `library/index.md`, and the playbook entry if it earned one. Fix anything that surprised them before scheduling it.
+Ask for one link they saved recently, add it to `inbox.txt`, and run the `swipe-sync` skill while they watch. For this first run, steer them to a save with one image or one short clip. A post with many videos means a contact sheet for each one and several minutes of waiting, which is a poor first impression. Show them the note it wrote, the row in `library/index.md`, and the playbook entry if it earned one. Fix anything that surprised them before scheduling it.
 
 ## Step 5: run it every day
 

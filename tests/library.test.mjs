@@ -178,6 +178,15 @@ test('link points another project at the library and can run twice', () => {
   fs.writeFileSync(path.join(fresh, 'CLAUDE.md'), '@AGENTS.md\n');
   link(fresh, lib);
   assert.equal(fs.readFileSync(path.join(fresh, 'CLAUDE.md'), 'utf8'), '@AGENTS.md\n');
+  const bare = tmp();
+  link(bare, lib);
+  assert.equal(fs.readFileSync(path.join(bare, 'CLAUDE.md'), 'utf8'), '@AGENTS.md\n');
+  const nested = tmp();
+  fs.mkdirSync(path.join(nested, '.claude'));
+  fs.writeFileSync(path.join(nested, '.claude', 'CLAUDE.md'), 'House rules.\n');
+  link(nested, lib);
+  assert.ok(fs.readFileSync(path.join(nested, '.claude', 'CLAUDE.md'), 'utf8').includes('library/playbook.md'));
+  assert.equal(fs.existsSync(path.join(nested, 'CLAUDE.md')), false);
   const cli = spawnSync(process.execPath, [INSTALL, 'link', tmp()], { cwd: lib, encoding: 'utf8' });
   assert.equal(cli.status, 0, cli.stderr + cli.stdout);
   assert.equal(spawnSync(process.execPath, [INSTALL, 'link', tmp()], { cwd: tmp(), encoding: 'utf8' }).status, 2);

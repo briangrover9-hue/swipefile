@@ -1,6 +1,6 @@
 {
   "name": "swipefile",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Your favorite ideas, on hand when you build. A daily routine opens everything you save (posts, articles, newsletters, videos), files a note with a verdict, and sorts the best into a playbook your AI agents read first. Works in Claude Code, Cursor and Codex.",
   "license": "MIT",
   "author": {
