@@ -1,0 +1,2 @@
+# Paste links here, one per line. The next sync files them and removes them from this list.
+# Screenshots, PDFs and other files go in the inbox/ folder instead.
