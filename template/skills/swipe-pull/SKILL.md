@@ -20,7 +20,7 @@ Find the library first. In the library folder itself it is `./library/`. In anot
 
 ## Finding one save
 
-1. Search `library/index.md` for the owner's words and for near words. People remember saves loosely, so try several: table, grid, rows; sidebar, nav, menu; pricing, plans, tiers; onboarding, signup, first run.
+1. Search `library/index.md` for the owner's words and for near words. The Tags column holds people, handles and topics, so "everything I saved from Nate Rosen" is a search on his name or handle. People remember saves loosely, so try several: table, grid, rows; sidebar, nav, menu; pricing, plans, tiers; onboarding, signup, first run.
 2. If the index has no match, search the note files, since the body holds more words than the index row.
 3. Answer with the match first: title, author, date, link, and one line on what it shows or says. Give the note's path and the paths of its images. If several fit, list up to five and say what separates them.
 4. If nothing fits, say so. Check `inbox.txt` and `inbox/` in case the save is not filed yet.

@@ -57,12 +57,12 @@ Set `viewed` honestly: `yes` (everything seen, or the full text read), `partial`
 
 ### 3c. Write the note
 
-Write `library/items/<id>/note.md`. Front matter: `title`, `author`, `date`, `link`, `kind`, `category`, `idea`, `fits`, `verdict`, `viewed`. `idea` is the one thing worth taking, in a short phrase. `date` is when the thing was published; if that is not shown, use today's date. For a file or an email, `link` is its ref (`file:<name>` or `mail:<thread id>`) and `author` is whoever made the content, or `unknown`. Then the body, in one of two shapes, chosen by what the owner would do with it: build something like it, or know what it says.
+Write `library/items/<id>/note.md`. Front matter: `title`, `author`, `date`, `link`, `kind`, `category`, `tags`, `idea`, `fits`, `verdict`, `viewed`. `idea` is the one thing worth taking, in a short phrase. `date` is when the thing was published; if that is not shown, use today's date. For a file or an email, `link` is its ref (`file:<name>` or `mail:<thread id>`) and `author` is whoever made the content, or `unknown`. Then the body, in one of two shapes, chosen by what the owner would do with it: build something like it, or know what it says.
 
 - **Something you looked at** (a design, a demo, a product, a clip). Follow `examples/note-example-show.md`: What it shows, The idea, How to build it, Where it fits, Before using it, Verdict.
 - **Something you read or listened to** (an article, a report, a newsletter, a talk). Follow `examples/note-example-read.md`: What it says, Claims and numbers, The idea, What to take from it, Where it fits, Before using it, Verdict.
 
-Be concrete: starting values for anything built, the numbers and who measured them for anything claimed. Timings read from frames are estimates; say so. Keep `category` to one or two plain words. If `library/index.md` exists, reuse a category from it before inventing one.
+Be concrete: starting values for anything built, the numbers and who measured them for anything claimed. Timings read from frames are estimates; say so. `tags` is a short comma-separated list that makes the save findable later: every person or company the save is by or about, by name and handle (for example `Nate Rosen, @RosenZone`), plus two or three plain topic words. When the author quotes or screenshots someone else, tag both people. Keep `category` to one or two plain words. If `library/index.md` exists, reuse a category from it before inventing one.
 
 ### 3d. Give the verdict
 

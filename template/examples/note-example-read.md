@@ -5,6 +5,7 @@ date: 2026-01-20
 link: mail:example-thread-id
 kind: mail
 category: onboarding
+tags: Example Weekly, onboarding, email, activation
 idea: send the second email only after the user's first real action
 fits: signup flow for the admin app
 verdict: Adapt

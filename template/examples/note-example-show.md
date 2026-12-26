@@ -5,6 +5,7 @@ date: 2026-01-15
 link: https://x.com/example_designer/status/1234567890123456789
 kind: x
 category: tables
+tags: Example Designer, @example_designer, tables, accordion, motion
 idea: open a row in place with an accordion built on grid rows
 fits: order history table in the admin app
 verdict: Adapt

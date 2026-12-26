@@ -94,8 +94,9 @@ test('index lists notes newest first and flags a bad verdict', () => {
   const again = build(p);
   assert.equal(again.problems.length, 1);
   assert.match(again.text, /## Worth using, by category[\s\S]*New one \(Adopt, x-2\)/);
-  const csv = toCsv([{ id: 'x-1', date: '2026-01-01', title: 'A "quoted", title', verdict: 'Skip', link: 'https://x.com/a/status/1' }]);
-  assert.equal(csv.split('\n')[0], 'Date,Kind,Author,Title,Idea,Category,Fits,Verdict,Viewed,Link,Note');
+  const csv = toCsv([{ id: 'x-1', date: '2026-01-01', title: 'A "quoted", title', tags: 'Nate Rosen, @RosenZone, beverages', verdict: 'Skip', link: 'https://x.com/a/status/1' }]);
+  assert.ok(csv.includes('"Nate Rosen, @RosenZone, beverages"'));
+  assert.equal(csv.split('\n')[0], 'Date,Kind,Author,Title,Idea,Category,Tags,Fits,Verdict,Viewed,Link,Note');
   assert.ok(csv.includes('"A ""quoted"", title"') && csv.includes('"library/items/x-1/note.md"'));
   assert.equal(frontMatter('no front matter').title, undefined);
 });

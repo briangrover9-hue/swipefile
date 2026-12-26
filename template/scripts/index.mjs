@@ -52,9 +52,9 @@ export function build(p) {
     ...(worth.length ? worth : ['Nothing rated Adopt or Adapt yet.', '']),
     '## Every note',
     '',
-    'ID | Date | Kind | Author | Title | Category | Idea | Fits | Verdict | Viewed',
-    '---|---|---|---|---|---|---|---|---|---',
-    ...rows.map((r) => [r.id, r.date, r.kind, r.author, r.title, r.category, r.idea || r.technique, r.fits, r.verdict, r.viewed].map(cell).join(' | ')),
+    'ID | Date | Kind | Author | Title | Category | Tags | Idea | Fits | Verdict | Viewed',
+    '---|---|---|---|---|---|---|---|---|---|---',
+    ...rows.map((r) => [r.id, r.date, r.kind, r.author, r.title, r.category, r.tags, r.idea || r.technique, r.fits, r.verdict, r.viewed].map(cell).join(' | ')),
     '',
   ];
   return { text: lines.join('\n'), rows, problems };
@@ -63,8 +63,8 @@ export function build(p) {
 // The same rows as a spreadsheet file, for anyone who would rather sort and filter than read markdown.
 export function toCsv(rows) {
   const q = (v) => '"' + String(v || '').replace(/"/g, '""').replace(/\s+/g, ' ').trim() + '"';
-  const head = ['Date', 'Kind', 'Author', 'Title', 'Idea', 'Category', 'Fits', 'Verdict', 'Viewed', 'Link', 'Note'];
-  const body = rows.map((r) => [r.date, r.kind, r.author, r.title, r.idea || r.technique, r.category, r.fits, r.verdict, r.viewed, r.link, `library/items/${r.id}/note.md`].map(q).join(','));
+  const head = ['Date', 'Kind', 'Author', 'Title', 'Idea', 'Category', 'Tags', 'Fits', 'Verdict', 'Viewed', 'Link', 'Note'];
+  const body = rows.map((r) => [r.date, r.kind, r.author, r.title, r.idea || r.technique, r.category, r.tags, r.fits, r.verdict, r.viewed, r.link, `library/items/${r.id}/note.md`].map(q).join(','));
   return [head.join(','), ...body].join('\n') + '\n';
 }
 

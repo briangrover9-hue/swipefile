@@ -68,7 +68,7 @@ Three ways to get saves in, and you can use all of them:
 
 ## What comes out
 
-**A note for every save**, at `library/items/<id>/note.md`. It says what the thing shows or argues, the one idea worth taking, how to use it with starting values, where it fits in what you're building, and what could go wrong. It also says how much was viewed, so you know when a note was written without seeing everything. There are two full examples in [`template/examples/`](template/examples/).
+**A note for every save**, at `library/items/<id>/note.md`. It says what the thing shows or argues, the one idea worth taking, how to use it with starting values, where it fits in what you're building, and what could go wrong. It also says how much was viewed, so you know when a note was written without seeing everything. Each note is tagged with the people, handles and topics in it, so you can ask for everything you saved from one person. There are two full examples in [`template/examples/`](template/examples/).
 
 **A verdict** on each: Adopt, Adapt, Reference only or Skip. It's judged against your own list of what you're building, so update that list in `library.config.json` when your work changes. Expect a lot of Skips. About a third of what I save turns out to be one.
 
