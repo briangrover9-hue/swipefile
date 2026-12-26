@@ -30,8 +30,8 @@ Run `node scripts/state.mjs lock`. If it exits 1, another run is working on the 
    - **A message with only a picture or only a few words:** the save is the email, `mail:<thread id>`.
    - **A receipt, a calendar notice or anything that is not a save:** leave it out.
    If there is no email tool, say so in the report and continue.
-3. Run `node scripts/state.mjs pending <refs from email...>`. It adds the links in `inbox.txt` and the files in `inbox/`, drops everything already filed, and prints the list to work through as `{id, ref, kind}`. It also clears inbox lines that were filed before, and warns about any line it could not read as a link. Put those warnings in the briefing under "Could not open".
-4. If the list is empty, unlock, report "Nothing new." and stop.
+3. Run `node scripts/state.mjs pending <refs from email...>`. It adds the links and notes in `inbox.txt` and the files in `inbox/`, drops everything already filed, and prints the list to work through as `{id, ref, kind}`. When the owner saved something a second time, it clears that line from `inbox.txt` and prints how many it cleared. Keep that number for the briefing.
+4. If the list is empty, unlock and stop. Report "Nothing new.", and add how many lines were already in the library if any were cleared.
 
 ## Step 3: file one save at a time
 
@@ -45,6 +45,7 @@ First create the item folder, `library/items/<id>/`, whatever the kind. Everythi
 - **`video`, a YouTube, Vimeo or Loom link:** if `yt-dlp` is installed, fetch the captions first: `yt-dlp --skip-download --write-auto-subs --write-subs --sub-langs en --convert-subs srt -o "library/items/<id>/captions" <ref>`, and read them in full. If `download_video` is true in the config, also fetch the video at 720p or below into the item folder so step 3b can cut frames. If `yt-dlp` is missing or fails (old copies often fail on YouTube until updated), open the page, read what it offers, set `viewed: partial`, and say in the report that updating `yt-dlp` would let these be read in full.
 - **`link`, any other page:** open the page. Use a real browser tool when you have one, because many pages draw their content with JavaScript: screenshot the top and one screen down and look at both. Save the screenshots in the item folder if your tool lets you choose where they go; if it does not, copy them there or leave them and move on. If you read a page's text and could not look at its images, set `viewed: partial`. For an article or report, read the whole piece and not just the introduction, and look at the images that carry content, such as charts, diagrams and screenshots, by scrolling the whole page or opening each image. A page behind a login you cannot pass, such as some social posts, gets `viewed: no media` and a note saying what could not be opened.
 - **`mail`, an email that is itself the save:** read the whole thread with your email tool. For a newsletter, read every section. If the email carries a picture and you have a way to open attachments, look at it; if not, say so in the note.
+- **`note`, a line of plain words in `inbox.txt`:** the ref is `note:<the words>`, and the words are the save. There is nothing to open. File it as written, with `author` set to the owner, `link: none` and `viewed: yes`. Judge it like any other save. A reminder with no idea in it is a Skip, and that is fine.
 - **`file`, something dropped in `inbox/`:** read it from `inbox/<name>`. Look at images, read PDFs in full, and cut frames from video. A screenshot that is cut off, such as a post ending in "Show more", is filed from what is visible with `viewed: partial`; do not go hunting for the original.
 
 ### 3b. Look at the media
@@ -57,7 +58,7 @@ Set `viewed` honestly: `yes` (everything seen, or the full text read), `partial`
 
 ### 3c. Write the note
 
-Write `library/items/<id>/note.md`. Front matter: `title`, `author`, `date`, `link`, `kind`, `category`, `tags`, `idea`, `fits`, `verdict`, `viewed`. `idea` is the one thing worth taking, in a short phrase. `date` is when the thing was published. If no exact date is shown, including when it only shows a relative age such as "2d", use today's date and say in the note that the original date is not known. Never work a date out from a relative age. For a file, `link` is where the file will live once it is filed, `library/items/<id>/<name>`, so the link still opens after step 3f moves it. For an email, `link` is `mail:<thread id>`. `author` is whoever made the content, or `unknown`. Then the body, in one of two shapes, chosen by what the owner would do with it: build something like it, or know what it says.
+Write `library/items/<id>/note.md`. Front matter: `title`, `author`, `date`, `filed`, `link`, `kind`, `category`, `tags`, `idea`, `fits`, `verdict`, `viewed`. `idea` is the one thing worth taking, in a short phrase. `date` is when the thing was published, and `filed` is today's date. If no exact published date is shown, including when it only shows a relative age such as "2d", write `date: unknown`. Never work a date out from a relative age, and never put today's date in `date` as a stand-in. For a file, `link` is where the file will live once it is filed, `library/items/<id>/<name>`, so the link still opens after step 3f moves it. For an email, `link` is `mail:<thread id>`. `author` is whoever made the content, or `unknown`. Then the body, in one of two shapes, chosen by what the owner would do with it: build something like it, or know what it says.
 
 - **Something you looked at** (a design, a demo, a product, a clip). Follow `examples/note-example-show.md`: What it shows, The idea, How to build it, Where it fits, Before using it, Verdict.
 - **Something you read or listened to** (an article, a report, a newsletter, a talk). Follow `examples/note-example-read.md`: What it says, Claims and numbers, The idea, What to take from it, Where it fits, Before using it, Verdict.
@@ -81,7 +82,7 @@ If the verdict is Adopt or Adapt, add an entry to `library/playbook.md` under a 
 
 ### 3f. Record it
 
-Run `node scripts/state.mjs done <id> <ref>`. This saves the run's place, removes a link from `inbox.txt`, and moves a file from `inbox/` into the item folder.
+Run `node scripts/state.mjs done <id> <ref>`, with the ref in quotes when it holds spaces. This saves the run's place, removes the line from `inbox.txt`, and moves a file from `inbox/` into the item folder.
 
 ## Step 4: rebuild the index
 
@@ -92,6 +93,7 @@ Run `node scripts/index.mjs`. It fails if a note has a bad verdict or if an Adop
 Write `library/briefing.md`, replacing the last one. This is what the owner reads with their coffee, so keep it to one screen and plain words:
 
 - the date, and one line: how many saves were filed and how many are in the library now
+- if any inbox lines were cleared as already in the library, one line saying how many, so a shorter list is not a surprise
 - **Worth using:** every playbook entry that is new or that gained a source in this run, each with one line on the idea and where it fits
 - **Also filed:** the rest, one line each with its verdict
 - **Could not open:** anything that failed, and why
@@ -99,4 +101,4 @@ Write `library/briefing.md`, replacing the last one. This is what the owner read
 
 ## Step 6: unlock and report
 
-Run `node scripts/state.mjs unlock`. Then give the briefing as your report. If nothing was new, the whole report is "Nothing new." and the last briefing stays as it is.
+Run `node scripts/state.mjs unlock`. Then give the briefing as your report. If nothing was new, the report is "Nothing new." and the last briefing stays as it is.

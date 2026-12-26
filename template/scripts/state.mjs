@@ -3,39 +3,36 @@
 //
 //   node scripts/state.mjs lock              exit 0 = you hold the lock, 1 = another run is active
 //   node scripts/state.mjs unlock
-//   node scripts/state.mjs pending [ref...]  JSON list of saves not yet done: links in inbox.txt, files in inbox/,
+//   node scripts/state.mjs pending [ref...]  JSON list of saves not yet done: links and notes in inbox.txt, files in inbox/,
 //                                            plus any refs given (a url, or mail:<thread id> for an email)
-//   node scripts/state.mjs done <id> <ref>   record one finished save; its link leaves inbox.txt, or its file
+//   node scripts/state.mjs done <id> <ref>   record one finished save; its line leaves inbox.txt, or its file
 //                                            moves from inbox/ into the item folder
 //   node scripts/state.mjs status
 //
 // Exit codes: 0 pass, 1 fail, 2 could not run.
 import fs from 'node:fs';
 import path from 'node:path';
-import { rootFrom, paths, readJSON, writeJSON, cleanUrl, idFor, extractUrls, readInboxLine, kindOf, refKind, isMain, LOCK_HOURS } from './lib.mjs';
+import { rootFrom, paths, readJSON, writeJSON, cleanUrl, idFor, readInboxLine, kindOf, refKind, isMain, LOCK_HOURS } from './lib.mjs';
 
 export function loadState(p) {
   const s = readJSON(p.state, null);
   return s && s.done ? s : { version: 1, done: {} };
 }
 
-export function inboxUrls(p) {
+// What is waiting in inbox.txt, in order: each link, and each line of plain words as note:<the words>.
+export function inboxRefs(p) {
   if (!fs.existsSync(p.inbox)) return [];
-  return fs.readFileSync(p.inbox, 'utf8').split(/\r?\n/).flatMap((l) => readInboxLine(l).urls);
+  return fs.readFileSync(p.inbox, 'utf8').split(/\r?\n/).flatMap((l) => { const r = readInboxLine(l); return r.note ? ['note:' + r.note] : r.urls; });
 }
 
-// Lines in inbox.txt that hold text and no link.
-export function unreadableLines(p) {
-  if (!fs.existsSync(p.inbox)) return [];
-  return fs.readFileSync(p.inbox, 'utf8').split(/\r?\n/).filter((l) => readInboxLine(l).unreadable).map((l) => l.trim());
-}
+const lineRefs = (line) => { const r = readInboxLine(line); return r.note ? ['note:' + r.note] : r.urls; };
 
-// Drop inbox lines whose links are all filed already, so the list only ever shows what is waiting.
+// Drop inbox lines that are filed already, so the list only ever shows what is waiting.
 export function tidyInbox(p) {
   if (!fs.existsSync(p.inbox)) return 0;
   const done = loadState(p).done;
   const lines = fs.readFileSync(p.inbox, 'utf8').split(/\r?\n/);
-  const kept = lines.filter((l) => { const u = readInboxLine(l).urls; return !u.length || u.some((x) => !done[idFor(x)]); });
+  const kept = lines.filter((l) => { const refs = lineRefs(l); return !refs.length || refs.some((x) => !done[idFor(x)]); });
   if (kept.length !== lines.length) fs.writeFileSync(p.inbox, kept.join('\n'));
   return lines.length - kept.length;
 }
@@ -49,7 +46,7 @@ export function pending(p, extra = []) {
   const done = loadState(p).done;
   const seen = new Set();
   const out = [];
-  const refs = [...inboxUrls(p), ...dropFiles(p).map((f) => 'file:' + f), ...extra.map(cleanUrl)];
+  const refs = [...inboxRefs(p), ...dropFiles(p).map((f) => 'file:' + f), ...extra.map(cleanUrl)];
   for (const ref of refs) {
     const id = idFor(ref);
     if (seen.has(id) || done[id]) continue;
@@ -63,10 +60,10 @@ export function markDone(p, id, ref, now = new Date()) {
   const s = loadState(p);
   s.done[id] = { ref: cleanUrl(ref), at: now.toISOString() };
   writeJSON(p.state, s);
-  if (refKind(ref) === 'url' && fs.existsSync(p.inbox)) {
+  if ((refKind(ref) === 'url' || refKind(ref) === 'note') && fs.existsSync(p.inbox)) {
     const kept = fs.readFileSync(p.inbox, 'utf8').split(/\r?\n/).filter((line) => {
       if (line.trim().startsWith('#')) return true;
-      return !readInboxLine(line).urls.some((u) => idFor(u) === id);
+      return !lineRefs(line).some((u) => idFor(u) === id);
     });
     fs.writeFileSync(p.inbox, kept.join('\n'));
   }
@@ -103,8 +100,7 @@ function main() {
   if (cmd === 'unlock') { fs.rmSync(p.lock, { force: true }); console.log('Lock released.'); return 0; }
   if (cmd === 'pending') {
     const cleared = tidyInbox(p);
-    if (cleared) console.error(`cleared ${cleared} inbox line${cleared === 1 ? '' : 's'} already filed`);
-    for (const l of unreadableLines(p)) console.error(`unreadable inbox line, left in place: ${l}`);
+    if (cleared) console.error(`already in the library, cleared from inbox.txt: ${cleared} line${cleared === 1 ? '' : 's'}`);
     console.log(JSON.stringify(pending(p, args.slice(1)), null, 2));
     return 0;
   }

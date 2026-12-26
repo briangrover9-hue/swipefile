@@ -2,6 +2,7 @@
 title: Row that opens in place instead of jumping to a new page
 author: "@example_designer"
 date: 2026-01-15
+filed: 2026-01-16
 link: https://x.com/example_designer/status/1234567890123456789
 kind: x
 category: tables

@@ -54,13 +54,14 @@ const TRACKING = /^(utm_[a-z]+|s|t|ref|ref_src|fbclid|gclid|igshid|rcm|lipi|trk)
 export function refKind(ref) {
   if (/^mail:/i.test(ref)) return 'mail';
   if (/^file:/i.test(ref)) return 'file';
+  if (/^note:/i.test(ref)) return 'note';
   return 'url';
 }
 
 const VIDEO_HOST = /(?:^|\.)(youtube\.com|youtu\.be|vimeo\.com|loom\.com)$/i;
 
 // What a save is, so the sync knows how to open it: an X post, a video page, any other link,
-// an email whose body is the content, or a file dropped in inbox/.
+// an email whose body is the content, a file dropped in inbox/, or a line of plain words the owner wrote to themselves.
 export function kindOf(ref) {
   const k = refKind(ref);
   if (k !== 'url') return k;
@@ -90,6 +91,7 @@ export function idFor(url) {
   const clean = cleanUrl(url);
   if (refKind(clean) === 'mail') return 'm-' + clean.slice(5).replace(/[^A-Za-z0-9_-]/g, '');
   if (refKind(clean) === 'file') return 'f-' + crypto.createHash('sha1').update(clean.slice(5)).digest('hex').slice(0, 12);
+  if (refKind(clean) === 'note') return 'n-' + crypto.createHash('sha1').update(clean.slice(5).toLowerCase().replace(/\s+/g, ' ').trim()).digest('hex').slice(0, 12);
   const x = xStatusId(clean);
   if (x) return 'x-' + x;
   return 'l-' + crypto.createHash('sha1').update(urlKey(clean)).digest('hex').slice(0, 12);
@@ -109,13 +111,13 @@ export function extractUrls(text) {
 }
 
 // One line of inbox.txt: its links, with a bare "x.com/..." or "example.com/page" read as a link too.
-// A line that holds text and no link comes back as unreadable, so the sync can say so.
+// A line of plain words with no link is a note the owner wrote to themselves, and is filed as one.
 export function readInboxLine(line) {
   const s = line.trim();
-  if (!s || s.startsWith('#')) return { urls: [], unreadable: false };
+  if (!s || s.startsWith('#')) return { urls: [], note: null };
   let urls = extractUrls(s);
   if (!urls.length && /^(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+\/\S+$/i.test(s)) urls = [cleanUrl('https://' + s)];
-  return { urls, unreadable: !urls.length };
+  return { urls, note: urls.length ? null : s };
 }
 
 export function isMain(meta) {

@@ -23,7 +23,7 @@ Write the answers to `"building"` in `library.config.json`. Tell them to change 
 
 Offer the ways below and set up what they pick. All of them can be on at once.
 
-- **The inbox file (works for everyone).** They paste links into `inbox.txt`, one per line. Nothing to connect.
+- **The inbox file (works for everyone).** They paste links into `inbox.txt`, one per line. A line of plain words is filed as a note to themselves. Nothing to connect.
 - **The inbox folder.** They drop screenshots, PDFs and other files into `inbox/`.
 - **Email to yourself.** They share a post to their own address, which is one tap on a phone, and newsletters they like can go to the same place. This needs an email connector the agent can search and read. Ask which search finds their saves and write it to `"email_query"` in the config. Two examples for Gmail: `from:me to:me` for anything sent to themselves, or `label:saved` for a label. Test the search once, read only, and show how many threads it finds.
 
@@ -34,6 +34,8 @@ If they save YouTube or Vimeo links, tell them `yt-dlp` lets the sync read capti
 ## Step 4: file one link together
 
 Ask for one link they saved recently, add it to `inbox.txt`, and run the `swipe-sync` skill while they watch. For this first run, steer them to a save with one image or one short clip. A post with many videos means a contact sheet for each one and several minutes of waiting, which is a poor first impression. Show them the note it wrote, the row in `library/index.md`, and the playbook entry if it earned one. Fix anything that surprised them before scheduling it.
+
+Then say that a library with one save has little to offer yet, and suggest they add one save about each thing on their `building` list before the first real sync, so the first time they pull from it there is something to bring back.
 
 ## Step 5: run it every day
 
@@ -49,14 +51,14 @@ A scheduled run on a laptop only fires while the laptop is awake and the app is 
 
 ## Step 6: connect the projects where they build
 
-The point of the library is to have these ideas on hand while building, and most building happens in other folders. Ask which project folders should pull from the library. For each one, show the command and run it on a yes:
+The point of the library is to have these ideas on hand while building, and most building happens in other folders. Ask which project folders should pull from the library. For each one, show the command and run it on a yes. Run it from this folder, the library folder:
 
 ```
 npx swipefile link <project folder>
 ```
 
-It adds a short "Swipe File" section to that project's AGENTS.md, so an agent working there reads the playbook before it designs or builds. Running it again is safe.
+It adds a short "Swipe File" section to that project's `AGENTS.md`, and to its `CLAUDE.md` so Claude Code reads it too. An agent working there then reads the playbook before it designs or builds. Tell the owner these two files are the only ones Swipe File writes outside the library folder. Running it again is safe.
 
 ## Step 7: say what happens next
 
-Tell them, in two or three sentences: saves get filed on the next sync; the ideas worth using collect in `library/playbook.md`; and before they build something they can say "pull from my swipe file", or ask "what have I saved about ...". After the first week, suggest they read the run history once to confirm runs are finishing.
+Tell them, in two or three sentences: saves get filed on the next sync, and the morning briefing only appears on its own once a schedule is set; the ideas worth using collect in `library/playbook.md`; and before they build something they can say "pull from my swipe file", or ask "what have I saved about ...". After the first week, suggest they read the run history once to confirm runs are finishing.

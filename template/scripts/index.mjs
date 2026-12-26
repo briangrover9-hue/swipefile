@@ -23,7 +23,9 @@ export function build(p) {
     if (!VERDICTS.includes(fm.verdict)) problems.push(`${id}: verdict "${fm.verdict || ''}" is not one of ${VERDICTS.join(', ')}`);
     rows.push({ id, ...fm });
   }
-  rows.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || a.id.localeCompare(b.id));
+  // Newest first. A save whose own date is unknown is placed by the day it was filed.
+  const when = (r) => (/^\d{4}-\d{2}/.test(String(r.date || '')) ? String(r.date) : String(r.filed || ''));
+  rows.sort((a, b) => when(b).localeCompare(when(a)) || a.id.localeCompare(b.id));
   const counts = VERDICTS.map((v) => `${v} ${rows.filter((r) => r.verdict === v).length}`).join(', ');
 
   // Every idea rated Adopt or Adapt must have an entry in the playbook, the page agents pull from when building.
@@ -52,9 +54,9 @@ export function build(p) {
     ...(worth.length ? worth : ['Nothing rated Adopt or Adapt yet.', '']),
     '## Every note',
     '',
-    'ID | Date | Kind | Author | Title | Category | Tags | Idea | Fits | Verdict | Viewed',
-    '---|---|---|---|---|---|---|---|---|---|---',
-    ...rows.map((r) => [r.id, r.date, r.kind, r.author, r.title, r.category, r.tags, r.idea || r.technique, r.fits, r.verdict, r.viewed].map(cell).join(' | ')),
+    'ID | Date | Filed | Kind | Author | Title | Category | Tags | Idea | Fits | Verdict | Viewed',
+    '---|---|---|---|---|---|---|---|---|---|---|---',
+    ...rows.map((r) => [r.id, r.date, r.filed, r.kind, r.author, r.title, r.category, r.tags, r.idea || r.technique, r.fits, r.verdict, r.viewed].map(cell).join(' | ')),
     '',
   ];
   return { text: lines.join('\n'), rows, problems };
@@ -63,8 +65,8 @@ export function build(p) {
 // The same rows as a spreadsheet file, for anyone who would rather sort and filter than read markdown.
 export function toCsv(rows) {
   const q = (v) => '"' + String(v || '').replace(/"/g, '""').replace(/\s+/g, ' ').trim() + '"';
-  const head = ['Date', 'Kind', 'Author', 'Title', 'Idea', 'Category', 'Tags', 'Fits', 'Verdict', 'Viewed', 'Link', 'Note'];
-  const body = rows.map((r) => [r.date, r.kind, r.author, r.title, r.idea || r.technique, r.category, r.tags, r.fits, r.verdict, r.viewed, r.link, `library/items/${r.id}/note.md`].map(q).join(','));
+  const head = ['Date', 'Filed', 'Kind', 'Author', 'Title', 'Idea', 'Category', 'Tags', 'Fits', 'Verdict', 'Viewed', 'Link', 'Note'];
+  const body = rows.map((r) => [r.date, r.filed, r.kind, r.author, r.title, r.idea || r.technique, r.category, r.tags, r.fits, r.verdict, r.viewed, r.link, `library/items/${r.id}/note.md`].map(q).join(','));
   return [head.join(','), ...body].join('\n') + '\n';
 }
 

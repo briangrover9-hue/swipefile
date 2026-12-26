@@ -2,6 +2,7 @@
 title: Why most onboarding emails get ignored after day two
 author: Example Weekly (newsletter)
 date: 2026-01-20
+filed: 2026-01-22
 link: mail:example-thread-id
 kind: mail
 category: onboarding

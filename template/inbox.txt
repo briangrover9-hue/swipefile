@@ -1,2 +1,3 @@
 # Paste links here, one per line. The next sync files them and removes them from this list.
+# A line of plain words is filed as a note to yourself.
 # Screenshots, PDFs and other files go in the inbox/ folder instead.

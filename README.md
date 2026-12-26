@@ -9,7 +9,7 @@ Your favorite ideas, on hand when you build.
 Read how it works: [The AI Automation I'd Set Up First](https://briangrover.ai/builds/swipe-file/).
 
 
-You save posts, articles, reports and videos because something in them is worth using later. Then later comes, and you can't find them or don't think to look. This gives your AI agent that memory. Once a day it opens everything new you saved, reads it or watches it, and files the ideas worth using in a playbook sorted by what they're for. When you start building something, your agent reads the playbook first and brings the ideas that apply.
+You save posts, articles, reports and videos because something in them is worth using later. Then later comes, and you can't find them or don't think to look. This gives your AI agent that memory. Once a day it opens everything new you saved, reads it or watches it, and files the ideas worth using in a playbook, one page of your best ideas sorted by what they're for. When you start building something, your agent reads the playbook first and brings the ideas that apply.
 
 It works in Claude Code, Cursor and Codex. It needs Node 20 or newer, and ffmpeg if you save video.
 
@@ -73,13 +73,13 @@ Whichever way you pick, `my-swipe-file` is created in the folder you run the com
 
 ## First run
 
-Open `my-swipe-file` in your agent and say:
+Open `my-swipe-file` in your agent. In a terminal agent such as Claude Code or Codex, run `cd my-swipe-file` and start the agent there. In Cursor or the Claude desktop app, choose the folder from the app. Then say:
 
 ```
 set up my swipe file
 ```
 
-Setup asks what you're building right now and how you save. It files one save with you so you can see the result, explains how to run it every day, and connects the projects where you build. Until you've told it what you're building, `doctor` reports that as the one thing to fix.
+Setup starts by asking what you're building right now and how you save. Then it asks for one link and files it with you so you can see the result, explains how to run it every day, and asks which project folders to connect. Until you've told it what you're building, `doctor` reports that as the one thing to fix.
 
 It holds whatever you care about. Mine is about four parts working with AI agents, three parts design, and the rest marketing, product and my own industry.
 
@@ -92,11 +92,11 @@ It holds whatever you care about. Mine is about four parts working with AI agent
 | A newsletter or long email | Read in full as one save. The links inside it are not filed one by one. |
 | A YouTube, Vimeo or Loom link | Captions are read when `yt-dlp` is installed. Downloading the video for frames is opt-in. |
 | A screenshot, PDF or other file | Dropped in `inbox/`, then looked at or read. |
-| A note to yourself | Filed as written. |
+| A note to yourself | A line of plain words in `inbox.txt`, or an email with a few words, is filed as written. |
 
 Three ways to get saves in, and you can use all of them:
 
-- **`inbox.txt`:** paste links, one per line.
+- **`inbox.txt`:** paste links, one per line. A line of plain words is filed as a note.
 - **`inbox/`:** drop files.
 - **Email to yourself:** share to your own address from your phone. This needs an email connector your agent can search. The sync only ever searches and reads; it can't send, label or delete.
 
@@ -108,7 +108,7 @@ Three ways to get saves in, and you can use all of them:
 
 **A morning briefing**, at `library/briefing.md`. One screen with what you saved, what's worth using and what couldn't be opened.
 
-**A spreadsheet**, at `library/library.csv`. One row per save, rebuilt on every run, for anyone who would rather sort and filter than read notes.
+**A spreadsheet**, at `library/library.csv`. One row per save, rebuilt on every run, for anyone who would rather sort and filter than read notes. Date is when the thing was published, or `unknown` when the save doesn't show one. Filed is the day it went into your library.
 
 **A playbook**, at `library/playbook.md`. Every idea rated Adopt or Adapt gets an entry under its category: what to do, what to use it for, and who it came from. This is the page your agent reads before it builds. It's yours to edit: merge entries, cut what you tried and dropped, move the best to the top.
 
@@ -130,14 +130,14 @@ To connect a project, run this from your library folder:
 npx swipefile link ~/code/my-app
 ```
 
-It adds a short section to that project's `AGENTS.md` pointing at your library, and makes sure Claude Code reads it through `CLAUDE.md`, so an agent working there knows to look. Running it again is safe. The note holds the library's full path on your machine, so run `link` again if you move the library. These notes are the only files Swipe File writes outside its own folder.
+It adds a short section to that project's `AGENTS.md` pointing at your library, and makes sure Claude Code reads it through `CLAUDE.md`, so an agent working there knows to look. Running it again is safe. The note holds the library's full path on your machine, so run `link` again if you move the library. Those two files, `AGENTS.md` and `CLAUDE.md`, are the only ones Swipe File writes outside its own folder.
 
 ## What a sync does
 
 1. Takes a lock, so two runs never write at once.
 2. Collects what's new from `inbox.txt`, `inbox/` and your email search. Anything already filed is skipped.
 3. Opens each save the way the table above describes, and looks at the media.
-4. Writes the note and the verdict, and adds an entry to the playbook if it earned one.
+4. Writes the note and its rating, and adds an entry to the playbook if it earned one.
 5. Records the save and moves to the next.
 6. Rebuilds the index and the spreadsheet, and writes the morning briefing.
 
@@ -221,7 +221,7 @@ Start with the folder and one daily sync. Add the rest when you miss it.
 - **Posts on X get the deepest handling.** Media download is built for X. Other pages depend on your agent's own browser or fetch tool, and pages behind a login may not open at all.
 - **Frames are samples.** A frame every half second can't tell 150 milliseconds from 250, so timings in a note are starting values.
 - **Post text and media for X come through [FxTwitter](https://github.com/FxEmbed/FxEmbed)**, a free public service, because x.com refuses automated clients. It receives the post's id and nothing else. If it changes or goes away, `fetch-x.mjs` needs a new source.
-- **Verdicts are a model's judgment.** They're a first sort, and you make the call.
+- **Ratings are a model's judgment.** They're a first sort, and you make the call.
 - **Downloaded media is other people's work.** Keep your library private. The `.gitignore` leaves video and frames out of git.
 
 ## Changing Swipe File

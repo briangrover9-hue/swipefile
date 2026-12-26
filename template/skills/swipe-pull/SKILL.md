@@ -7,7 +7,7 @@ description: "Pull the owner's saved ideas into the work at hand. Use before des
 
 The owner saves the posts, articles, reports and videos they like. Each one was opened, looked at and filed as a note, and the ideas worth using were sorted into a playbook. This skill brings those ideas to whatever is being built now, so the owner's own taste is part of the work without them having to remember what they saved.
 
-Find the library first. In the library folder itself it is `./library/`. In another project, the path is in the "Swipe File" section of that project's AGENTS.md or CLAUDE.md.
+Find the library first. In the library folder itself it is `./library/`. The notes in `examples/` are made up to show the format. They are not the owner's saves, so never search them or cite them. In another project, the path is in the "Swipe File" section of that project's AGENTS.md or CLAUDE.md.
 
 ## Before building something
 
@@ -27,6 +27,7 @@ Find the library first. In the library folder itself it is `./library/`. In anot
 
 ## Reading the library honestly
 
+- A note with `date: unknown` shows no published date. Give its `filed` date and say that is when it was saved.
 - Check `viewed`. A note marked `partial` or `no media` was written without seeing everything, so open the original before relying on it.
 - Timings in a note were read from frames half a second or more apart. Present them as starting values.
 - Verdicts were judged against what the owner was building on that date. If their work has changed, a Reference only note may now be the best idea in the library.

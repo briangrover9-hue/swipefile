@@ -46,9 +46,15 @@ const node = (args) => sh(process.execPath, args, lib);
 fs.appendFileSync(path.join(lib, 'inbox.txt'), 'https://x.com/someone/status/123?s=43\nhttps://twitter.com/someone/status/123/photo/1\nhttps://x.com/i/web/status/123\nhttps://fxtwitter.com/someone/status/123\nnot a link at all\nhttps://example.com/a?utm_source=x\nhttps://www.example.com/a/\n');
 fs.writeFileSync(path.join(lib, 'inbox', 'shot one.png'), 'png'); fs.writeFileSync(path.join(lib, 'inbox', '.DS_Store'), '');
 const pend = JSON.parse(node(['scripts/state.mjs', 'pending', 'mail:abc123']).stdout || '[]');
-check('one post saved four ways and one page saved two ways are one save each; hidden files are ignored', pend.length === 4, pend.map((p) => p.kind).join(','));
-const warn = node(['scripts/state.mjs', 'pending']).stderr;
-check('a line that is not a link is reported, not silently dropped', /unreadable inbox line.*not a link at all/.test(warn));
+check('one post saved four ways and one page saved two ways are one save each; hidden files are ignored', pend.length === 5, pend.map((p) => p.kind).join(','));
+const words = pend.find((p) => p.kind === 'note');
+check('a line of plain words is filed as a note to yourself', !!words && words.ref === 'note:not a link at all');
+node(['scripts/state.mjs', 'done', words.id, words.ref]);
+check('a filed note leaves the inbox', !/not a link at all/.test(read(path.join(lib, 'inbox.txt'))));
+node(['scripts/state.mjs', 'done', 'x-123', 'https://x.com/someone/status/123']);
+fs.appendFileSync(path.join(lib, 'inbox.txt'), '\nhttps://fxtwitter.com/someone/status/123\n');
+const again = node(['scripts/state.mjs', 'pending']);
+check('saving something twice is cleared and counted, not filed again', /already in the library.*1 line/.test(again.stderr) && !/x-123/.test(again.stdout));
 check('a second run cannot take the lock', node(['scripts/state.mjs', 'lock']).status === 0 && node(['scripts/state.mjs', 'lock']).status === 1);
 node(['scripts/state.mjs', 'unlock']);
 check('a save cannot be recorded under the wrong id', node(['scripts/state.mjs', 'done', 'x-999', 'https://x.com/someone/status/123']).status === 1);
@@ -67,8 +73,8 @@ check('index fails when a top-rated idea is missing from the playbook', idx1.sta
 fs.appendFileSync(path.join(lib, 'library', 'playbook.md'), '\nNote: x-1234567890123456789\nNote: m-example-thread-id\n');
 check('index passes once the playbook has them', node(['scripts/index.mjs']).status === 0);
 const csv = read(path.join(lib, 'library', 'library.csv')).trim().split('\n');
-check('spreadsheet has a header and one row per note', csv[0] === 'Date,Kind,Author,Title,Idea,Category,Tags,Fits,Verdict,Viewed,Link,Note' && csv.length === 3, `${csv.length - 1} rows`);
-check('every spreadsheet row has tags', csv.slice(1).every((r) => ((r.split('","')[6] || '').trim().length > 2)));
+check('spreadsheet has a header and one row per note', csv[0] === 'Date,Filed,Kind,Author,Title,Idea,Category,Tags,Fits,Verdict,Viewed,Link,Note' && csv.length === 3, `${csv.length - 1} rows`);
+check('every spreadsheet row has tags', csv.slice(1).every((r) => ((r.split('","')[7] || '').trim().length > 2)));
 // connect another project: bare, with a root CLAUDE.md, and with only .claude/CLAUDE.md
 const cases = { bare: () => {}, root: (d) => fs.writeFileSync(path.join(d, 'CLAUDE.md'), 'Rules.\n'), nested: (d) => { fs.mkdirSync(path.join(d, '.claude')); fs.writeFileSync(path.join(d, '.claude', 'CLAUDE.md'), 'Rules.\n'); } };
 for (const [name, make] of Object.entries(cases)) {

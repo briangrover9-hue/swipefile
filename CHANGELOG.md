@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.4
+
+Fixes from a third newcomer run, which again scored 7 out of 10 with no blockers and confirmed every 0.1.3 fix held.
+
+- **A note to yourself is filed.** A line of plain words in `inbox.txt` is now a save of its own, filed as written. It used to be left in place and reported as unreadable, while the README said notes were filed.
+- **Two dates.** `date` is when the thing was published and may be `unknown`. `filed` is the day it went into the library. A screenshot with no date no longer shows today as if it were the publish date, and it sorts by the day it was filed. The spreadsheet and index have a Filed column.
+- **Saving something twice is counted.** The sync says how many inbox lines were already in the library, so a shorter list is not a surprise.
+- Setup suggests one save about each thing you are building, so the first pull has something to bring back.
+- Setup and the README say how to open the folder in your agent, that connecting a project is run from the library folder, and that it writes two files there, `AGENTS.md` and `CLAUDE.md`.
+- Pulling ignores the made-up notes in `examples/`.
+
 ## 0.1.3
 
 Fixes from a second newcomer run, which scored the experience 7 out of 10 with no blockers.

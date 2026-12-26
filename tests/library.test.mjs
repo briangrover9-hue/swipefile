@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { cleanUrl, idFor, extractUrls, frontMatter, paths, kindOf } from '../template/scripts/lib.mjs';
-import { pending, markDone, lock, loadState, unreadableLines, tidyInbox } from '../template/scripts/state.mjs';
+import { pending, markDone, lock, loadState, tidyInbox } from '../template/scripts/state.mjs';
 import { pickVariant, summarize } from '../template/scripts/fetch-x.mjs';
 import { spacing, MAX_FRAMES } from '../template/scripts/frames.mjs';
 import { build, toCsv } from '../template/scripts/index.mjs';
@@ -43,16 +43,35 @@ test('pending skips what is done, comments and repeats; done clears the inbox li
   assert.ok(inbox.includes('# note') && !inbox.includes('status/1'));
 });
 
-test('the inbox reads bare links, reports lines it cannot read, and clears what is already filed', () => {
+test('the inbox reads bare links, files plain words as a note, and clears what is already filed', () => {
   const p = paths(tmp());
   fs.writeFileSync(p.inbox, '# header\nx.com/someone/status/55\nexample.com/page\njust some words\nhttps://example.com/done\n');
-  assert.deepEqual(pending(p).map((i) => i.id), ['x-55', idFor('https://example.com/page'), idFor('https://example.com/done')]);
-  assert.deepEqual(unreadableLines(p), ['just some words']);
+  const list = pending(p);
+  const noteId = idFor('note:just some words');
+  assert.deepEqual(list.map((i) => i.id), ['x-55', idFor('https://example.com/page'), noteId, idFor('https://example.com/done')]);
+  assert.deepEqual(list[2], { id: noteId, ref: 'note:just some words', kind: 'note' });
+  assert.match(noteId, /^n-[0-9a-f]{12}$/);
+  assert.equal(idFor('note:Just  some WORDS'), noteId);
   markDone(p, idFor('https://example.com/done'), 'https://example.com/done');
   fs.appendFileSync(p.inbox, '\nhttps://www.example.com/done/\n');
   assert.equal(tidyInbox(p), 1);
+  markDone(p, noteId, 'note:just some words');
   const left = fs.readFileSync(p.inbox, 'utf8');
-  assert.ok(left.includes('just some words') && left.includes('# header') && !left.includes('example.com/done'));
+  assert.ok(left.includes('# header') && !left.includes('just some words') && !left.includes('example.com/done') && left.includes('example.com/page'));
+  fs.appendFileSync(p.inbox, '\njust some words\n');
+  assert.equal(pending(p).some((i) => i.kind === 'note'), false);
+});
+
+test('a save with no published date is placed by the day it was filed', () => {
+  const p = paths(tmp());
+  const note = (id, fm) => { fs.mkdirSync(path.join(p.items, id), { recursive: true }); fs.writeFileSync(path.join(p.items, id, 'note.md'), `---\n${fm}\n---\nBody\n`); };
+  note('x-1', 'title: Old\ndate: 2026-01-01\nfiled: 2026-03-01\nverdict: Skip');
+  note('f-2', 'title: Screenshot\ndate: unknown\nfiled: 2026-02-01\nverdict: Skip');
+  note('x-3', 'title: New\ndate: 2026-02-10\nfiled: 2026-02-11\nverdict: Skip');
+  const { rows } = build(p);
+  assert.deepEqual(rows.map((r) => r.id), ['x-3', 'f-2', 'x-1']);
+  const csv = toCsv(rows).split('\n');
+  assert.ok(csv[2].startsWith('"unknown","2026-02-01"'));
 });
 
 test('a second run cannot take a fresh lock, and a stale lock is replaced', () => {
@@ -112,7 +131,7 @@ test('index lists notes newest first and flags a bad verdict', () => {
   assert.match(again.text, /## Worth using, by category[\s\S]*New one \(Adopt, x-2\)/);
   const csv = toCsv([{ id: 'x-1', date: '2026-01-01', title: 'A "quoted", title', tags: 'Nate Rosen, @RosenZone, beverages', verdict: 'Skip', link: 'https://x.com/a/status/1' }]);
   assert.ok(csv.includes('"Nate Rosen, @RosenZone, beverages"'));
-  assert.equal(csv.split('\n')[0], 'Date,Kind,Author,Title,Idea,Category,Tags,Fits,Verdict,Viewed,Link,Note');
+  assert.equal(csv.split('\n')[0], 'Date,Filed,Kind,Author,Title,Idea,Category,Tags,Fits,Verdict,Viewed,Link,Note');
   assert.ok(csv.includes('"A ""quoted"", title"') && csv.includes('"library/items/x-1/note.md"'));
   assert.equal(frontMatter('no front matter').title, undefined);
 });
