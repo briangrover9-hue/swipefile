@@ -4,6 +4,8 @@
 
 Your favorite ideas, on hand when you build.
 
+Read how it works: [The AI Automation I'd Set Up First](https://briangrover.ai/builds/swipe-file/).
+
 
 You save posts, articles, reports and videos because something in them is worth using later. Then later comes, and you can't find them or don't think to look. This gives your AI agent that memory. Once a day it opens everything new you saved, reads it or watches it, and files the ideas worth using in a playbook sorted by what they're for. When you start building something, your agent reads the playbook first and brings the ideas that apply.
 
