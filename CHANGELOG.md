@@ -1,7 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.1.6
 
+Fixes from running the sync with nobody watching, the way a scheduler does.
+
+- **A scheduled run can save its notes.** The installer allowed the scripts and not the writing, so an unattended run in Claude Code read everything and filed nothing. It now also allows writing inside `library/`, and nowhere else.
+- **Already installed?** Your settings file is never overwritten. Run `npx swipefile@latest init <folder> --overwrite`, then `npx swipefile doctor <folder>`, which names the one line to add.
+- Setup asks whether scheduled runs may open web pages. Until you say yes, articles wait in the inbox and the briefing says so.
 - Setup and the README say what a scheduler needs first: a signed-in command-line agent, and the folder opened and trusted once.
 
 ## 0.1.5

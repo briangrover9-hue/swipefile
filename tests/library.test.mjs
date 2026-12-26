@@ -156,6 +156,20 @@ test('init installs every piece, and a second init never touches your files', ()
   assert.ok(log.some((l) => l.startsWith('kept') && l.includes('inbox.txt')));
 });
 
+test('the installed rules let a run with nobody watching write notes, and doctor spots a library without that rule', () => {
+  const root = path.join(tmp(), 'lib');
+  init(root, {});
+  const file = path.join(root, '.claude/settings.json');
+  const s = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.ok(s.permissions.allow.includes('Edit(library/**)'));
+  assert.ok(!s.permissions.allow.some((r) => /^(Edit|Write|Bash|WebFetch)$/.test(r)));
+  const doctor = () => spawnSync(process.execPath, [INSTALL, 'doctor', root], { encoding: 'utf8' }).stdout;
+  assert.doesNotMatch(doctor(), /cannot save notes/);
+  s.permissions.allow = s.permissions.allow.filter((r) => !r.startsWith('Edit'));
+  fs.writeFileSync(file, JSON.stringify(s));
+  assert.match(doctor(), /cannot save notes yet/);
+});
+
 test('--no-allow writes no settings file, --dry-run writes nothing, and the example note passes the index check', () => {
   const a = tmp();
   init(a, { allow: false });

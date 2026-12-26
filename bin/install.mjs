@@ -24,7 +24,8 @@ import { fileURLToPath } from 'node:url';
 const SOURCE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'template');
 const SKILLS = ['swipe-setup', 'swipe-sync', 'swipe-pull'];
 const SCRIPTS = ['lib.mjs', 'state.mjs', 'fetch-x.mjs', 'frames.mjs', 'index.mjs', 'doctor.mjs'];
-const ALLOW = ['state', 'fetch-x', 'frames', 'index', 'doctor'].map((s) => `Bash(node scripts/${s}.mjs:*)`);
+// A sync with nobody watching has to run these scripts and write notes, so both are allowed, and only in this folder.
+export const ALLOW = [...['state', 'fetch-x', 'frames', 'index', 'doctor'].map((s) => `Bash(node scripts/${s}.mjs:*)`), 'Edit(library/**)'];
 const GITIGNORE = ['library/run.lock', 'library/items/*/frames/', 'library/items/*/*.mp4', ''].join('\n');
 
 // [source inside template, destination inside target, kind]. "tool" files may be replaced with --overwrite;
@@ -147,7 +148,7 @@ function main(argv) {
   const kept = log.filter((l) => l.startsWith('kept')).length;
   console.log(`\n${flags.has('--dry-run') ? 'Dry run: nothing was written. ' : ''}Library ready in ${target}.`);
   if (kept) console.log(`${kept} file(s) you already had were kept as they are.`);
-  if (!flags.has('--no-allow')) console.log('Scripts in this folder are allowed to run without a prompt (.claude/settings.json). Delete that file to approve each one yourself.');
+  if (!flags.has('--no-allow')) console.log('Claude Code may run this folder\'s own scripts and write inside library/ without a prompt (.claude/settings.json). Delete that file to approve each one yourself.');
   console.log(`\nNext:\n  1. Open ${words[1]} in your agent (Claude Code, Cursor or Codex).\n  2. Say: set up my swipe file\n`);
   return 0;
 }

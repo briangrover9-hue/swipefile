@@ -47,7 +47,11 @@ Explain the choices and let them pick. Do not create a schedule without a clear 
 - **With cron or another scheduler:** run the agent's command-line mode from this folder with the prompt `Run the swipe-sync skill.` Two things have to be true first, or the run fails with nobody there to see it: the command-line agent is signed in (for Claude Code, `claude auth status` says so), and the owner has opened this folder in it once and accepted the trust question. Until then Claude Code ignores this folder's allow rules. Run it once by hand and check that `library/briefing.md` has today's date.
 - **By hand:** type "sync my swipe file" whenever they have saved a few things.
 
-The installer added an allow rule for this folder's own scripts to `.claude/settings.json`, so those commands do not prompt. Say that it did, and that they can delete the rule if they would rather approve each run.
+The installer added allow rules to `.claude/settings.json`: Claude Code may run this folder's own scripts and write inside `library/` without asking. Say that it did, and that they can delete the rules if they would rather approve each run.
+
+Opening web pages is not allowed by default, so a run with nobody watching files posts from X, notes and dropped files, and leaves articles waiting in `inbox.txt`. Ask whether they want articles opened in unattended runs too. The tradeoff to tell them: it lets a scheduled run open any web address without asking. On a yes, add `"WebFetch"` to the same allow list.
+
+Before relying on a schedule, start one run the way the schedule will and read the "Could not open" part of the briefing.
 
 A scheduled run on a laptop only fires while the laptop is awake and the app is open. A missed run is harmless: the next one picks up everything still waiting.
 

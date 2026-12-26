@@ -149,7 +149,7 @@ It saves its place after every item. A run that gets cut off loses one save at m
 - **Any scheduler:** run your agent's command-line mode from the library folder with the prompt `Run the swipe-sync skill.` Open the folder in that agent once first, sign in, and accept the trust question. Claude Code ignores the folder's allow rules until you do.
 - **By hand:** say "sync my swipe file" when you've saved a few things.
 
-That permission step matters. My own routine sat waiting for an approval click for two weeks of mornings before I noticed, because later runs kept catching up. The installer allows this folder's own scripts to run without a prompt (`.claude/settings.json`); pass `--no-allow` to skip that. Either way, read your run history once in the first week.
+That permission step matters. My own routine sat waiting for an approval click for two weeks of mornings before I noticed, because later runs kept catching up. The installer lets Claude Code run this folder's own scripts and write inside `library/` without a prompt (`.claude/settings.json`); pass `--no-allow` to skip that. Opening web pages still needs your approval, so a scheduled run leaves articles waiting until you add `"WebFetch"` to that list. Setup asks about it. Either way, read your run history once in the first week.
 
 A scheduled run on a laptop only fires while the laptop is awake and the app is open. A missed morning is harmless.
 
@@ -169,7 +169,7 @@ What differs:
 
 - **Scheduling.** Claude's desktop app has scheduled tasks. In Cursor or Codex, use their own scheduler or run the sync by hand.
 - **Email.** Saving by email needs whichever email connector your agent offers.
-- **The no-prompt rule.** The installer lets this folder's own scripts run without asking in Claude Code. Other agents have their own approval settings.
+- **The no-prompt rule.** The installer lets this folder's own scripts run, and notes be written inside `library/`, without asking in Claude Code. Other agents have their own approval settings.
 
 I run it in Claude Code. Cursor and Codex are not yet tested.
 

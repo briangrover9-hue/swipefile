@@ -5,6 +5,7 @@
 //
 // Exit codes: 0 ready, 1 something needs fixing (listed).
 import fs from 'node:fs';
+import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { rootFrom, paths, readJSON, isMain, LOCK_HOURS } from './lib.mjs';
 import { loadState, pending } from './state.mjs';
@@ -36,6 +37,10 @@ function main() {
   if (!cfg) fix('library.config.json is missing or is not valid JSON');
   else if (!Array.isArray(cfg.building) || !cfg.building.length) fix('library.config.json lists nothing under "building". Run the swipe-setup skill so verdicts have something to judge against.');
   else ok(`config: judging fit against ${cfg.building.length} thing(s) you are building`);
+
+  const allow = readJSON(path.join(rootFrom(), '.claude', 'settings.json'), {})?.permissions?.allow || [];
+  if (allow.some((r) => r.includes('scripts/state.mjs')) && !allow.some((r) => /^(Edit|Write)\b/.test(r)))
+    note('a scheduled run in Claude Code cannot save notes yet. Add "Edit(library/**)" to the allow list in .claude/settings.json.');
 
   if (fs.existsSync(p.lock)) {
     const hours = (Date.now() - fs.statSync(p.lock).mtimeMs) / 3600000;
