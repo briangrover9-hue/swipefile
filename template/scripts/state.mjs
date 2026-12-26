@@ -12,7 +12,7 @@
 // Exit codes: 0 pass, 1 fail, 2 could not run.
 import fs from 'node:fs';
 import path from 'node:path';
-import { rootFrom, paths, readJSON, writeJSON, cleanUrl, idFor, extractUrls, kindOf, refKind, isMain, LOCK_HOURS } from './lib.mjs';
+import { rootFrom, paths, readJSON, writeJSON, cleanUrl, idFor, extractUrls, readInboxLine, kindOf, refKind, isMain, LOCK_HOURS } from './lib.mjs';
 
 export function loadState(p) {
   const s = readJSON(p.state, null);
@@ -21,8 +21,23 @@ export function loadState(p) {
 
 export function inboxUrls(p) {
   if (!fs.existsSync(p.inbox)) return [];
-  const lines = fs.readFileSync(p.inbox, 'utf8').split(/\r?\n/).filter((l) => !l.trim().startsWith('#'));
-  return extractUrls(lines.join('\n'));
+  return fs.readFileSync(p.inbox, 'utf8').split(/\r?\n/).flatMap((l) => readInboxLine(l).urls);
+}
+
+// Lines in inbox.txt that hold text and no link.
+export function unreadableLines(p) {
+  if (!fs.existsSync(p.inbox)) return [];
+  return fs.readFileSync(p.inbox, 'utf8').split(/\r?\n/).filter((l) => readInboxLine(l).unreadable).map((l) => l.trim());
+}
+
+// Drop inbox lines whose links are all filed already, so the list only ever shows what is waiting.
+export function tidyInbox(p) {
+  if (!fs.existsSync(p.inbox)) return 0;
+  const done = loadState(p).done;
+  const lines = fs.readFileSync(p.inbox, 'utf8').split(/\r?\n/);
+  const kept = lines.filter((l) => { const u = readInboxLine(l).urls; return !u.length || u.some((x) => !done[idFor(x)]); });
+  if (kept.length !== lines.length) fs.writeFileSync(p.inbox, kept.join('\n'));
+  return lines.length - kept.length;
 }
 
 export function dropFiles(p) {
@@ -51,7 +66,7 @@ export function markDone(p, id, ref, now = new Date()) {
   if (refKind(ref) === 'url' && fs.existsSync(p.inbox)) {
     const kept = fs.readFileSync(p.inbox, 'utf8').split(/\r?\n/).filter((line) => {
       if (line.trim().startsWith('#')) return true;
-      return !extractUrls(line).some((u) => idFor(u) === id);
+      return !readInboxLine(line).urls.some((u) => idFor(u) === id);
     });
     fs.writeFileSync(p.inbox, kept.join('\n'));
   }
@@ -86,12 +101,19 @@ function main() {
     console.log('Lock taken.'); return 0;
   }
   if (cmd === 'unlock') { fs.rmSync(p.lock, { force: true }); console.log('Lock released.'); return 0; }
-  if (cmd === 'pending') { console.log(JSON.stringify(pending(p, args.slice(1)), null, 2)); return 0; }
+  if (cmd === 'pending') {
+    const cleared = tidyInbox(p);
+    if (cleared) console.error(`cleared ${cleared} inbox line${cleared === 1 ? '' : 's'} already filed`);
+    for (const l of unreadableLines(p)) console.error(`unreadable inbox line, left in place: ${l}`);
+    console.log(JSON.stringify(pending(p, args.slice(1)), null, 2));
+    return 0;
+  }
   if (cmd === 'done') {
     if (!args[1] || !args[2]) { console.error('usage: state.mjs done <id> <ref>'); return 2; }
     if (idFor(args[2]) !== args[1]) { console.error(`id ${args[1]} does not belong to ${args[2]} (expected ${idFor(args[2])})`); return 1; }
     const s = markDone(p, args[1], args[2]);
-    console.log(`Recorded ${args[1]}. ${Object.keys(s.done).length} saves done.`); return 0;
+    const n = Object.keys(s.done).length;
+    console.log(`Recorded ${args[1]}. ${n} save${n === 1 ? '' : 's'} done.`); return 0;
   }
   if (cmd === 'status') {
     const s = loadState(p);

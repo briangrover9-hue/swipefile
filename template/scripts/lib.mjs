@@ -40,8 +40,11 @@ export function writeJSON(file, value) {
   fs.renameSync(tmp, file);
 }
 
+// A post on X under any of its addresses: x.com, twitter.com, the mobile site, the /i/web/status and /i/status
+// forms, and the preview mirrors people paste (fxtwitter, vxtwitter, fixupx).
+const X_HOST = '(?:www\\.|mobile\\.)?(?:x|twitter|fxtwitter|vxtwitter|fixupx|fixvx)\\.com';
 export function xStatusId(url) {
-  const m = String(url).match(/(?:^|\/\/)(?:www\.|mobile\.)?(?:x|twitter)\.com\/[^/\s]+\/status(?:es)?\/(\d+)/i);
+  const m = String(url).match(new RegExp(`(?:^|\\/\\/)${X_HOST}\\/(?:i\\/web\\/|i\\/|[^/\\s]+\\/)status(?:es)?\\/(\\d+)`, 'i'));
   return m ? m[1] : null;
 }
 
@@ -72,8 +75,8 @@ export function cleanUrl(raw) {
   u = u.replace(/[)\].,;>'"]+$/, '');
   const id = xStatusId(u);
   if (id) {
-    const user = u.match(/(?:x|twitter)\.com\/([^/\s]+)\/status/i)[1];
-    return `https://x.com/${user}/status/${id}`;
+    const who = u.match(/\.com\/([^/\s]+)\/status/i);
+    return `https://x.com/${who && who[1] !== 'web' ? who[1] : 'i'}/status/${id}`;
   }
   try {
     const p = new URL(u);
@@ -89,11 +92,30 @@ export function idFor(url) {
   if (refKind(clean) === 'file') return 'f-' + crypto.createHash('sha1').update(clean.slice(5)).digest('hex').slice(0, 12);
   const x = xStatusId(clean);
   if (x) return 'x-' + x;
-  return 'l-' + crypto.createHash('sha1').update(clean).digest('hex').slice(0, 12);
+  return 'l-' + crypto.createHash('sha1').update(urlKey(clean)).digest('hex').slice(0, 12);
+}
+
+// The same page under small spelling differences is one save: host case, a leading www, a trailing slash.
+export function urlKey(clean) {
+  try {
+    const p = new URL(clean);
+    const pathname = p.pathname.length > 1 ? p.pathname.replace(/\/+$/, '') : p.pathname;
+    return `${p.protocol}//${p.hostname.toLowerCase().replace(/^www\./, '')}${pathname}${p.search}`;
+  } catch { return clean; }
 }
 
 export function extractUrls(text) {
   return (String(text).match(/https?:\/\/[^\s<>"'`]+/g) || []).map(cleanUrl);
+}
+
+// One line of inbox.txt: its links, with a bare "x.com/..." or "example.com/page" read as a link too.
+// A line that holds text and no link comes back as unreadable, so the sync can say so.
+export function readInboxLine(line) {
+  const s = line.trim();
+  if (!s || s.startsWith('#')) return { urls: [], unreadable: false };
+  let urls = extractUrls(s);
+  if (!urls.length && /^(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+\/\S+$/i.test(s)) urls = [cleanUrl('https://' + s)];
+  return { urls, unreadable: !urls.length };
 }
 
 export function isMain(meta) {

@@ -35,7 +35,8 @@ function main() {
     const hours = (Date.now() - fs.statSync(p.lock).mtimeMs) / 3600000;
     hours < LOCK_HOURS ? note(`a run holds the lock (${hours.toFixed(1)} h old)`) : note('a stale lock is present; the next run will replace it');
   }
-  ok(`${Object.keys(loadState(p).done).length} saves done, ${pending(p).length} waiting in inbox.txt and inbox/`);
+  const nDone = Object.keys(loadState(p).done).length;
+  ok(`${nDone} save${nDone === 1 ? '' : 's'} done, ${pending(p).length} waiting in inbox.txt and inbox/`);
   console.log(bad ? `\n${bad} thing(s) to fix.` : '\nReady.');
   return bad ? 1 : 0;
 }

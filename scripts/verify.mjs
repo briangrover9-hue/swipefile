@@ -43,10 +43,12 @@ check('doctor on a fresh install names the one thing to fix', doc1.status === 1 
 fs.writeFileSync(path.join(lib, 'library.config.json'), JSON.stringify({ building: ['a pricing page'], email_query: '', download_video: false, max_media_mb: 150 }));
 check('doctor passes once the owner says what they are building', ex(['doctor', 'my-swipe-file']).status === 0);
 const node = (args) => sh(process.execPath, args, lib);
-fs.appendFileSync(path.join(lib, 'inbox.txt'), 'https://x.com/someone/status/123?s=43\nhttps://twitter.com/someone/status/123/photo/1\nnot a link at all\nhttps://example.com/a?utm_source=x\n');
+fs.appendFileSync(path.join(lib, 'inbox.txt'), 'https://x.com/someone/status/123?s=43\nhttps://twitter.com/someone/status/123/photo/1\nhttps://x.com/i/web/status/123\nhttps://fxtwitter.com/someone/status/123\nnot a link at all\nhttps://example.com/a?utm_source=x\nhttps://www.example.com/a/\n');
 fs.writeFileSync(path.join(lib, 'inbox', 'shot one.png'), 'png'); fs.writeFileSync(path.join(lib, 'inbox', '.DS_Store'), '');
 const pend = JSON.parse(node(['scripts/state.mjs', 'pending', 'mail:abc123']).stdout || '[]');
-check('one post saved two ways is one save; junk lines and hidden files are ignored', pend.length === 4, pend.map((p) => p.kind).join(','));
+check('one post saved four ways and one page saved two ways are one save each; hidden files are ignored', pend.length === 4, pend.map((p) => p.kind).join(','));
+const warn = node(['scripts/state.mjs', 'pending']).stderr;
+check('a line that is not a link is reported, not silently dropped', /unreadable inbox line.*not a link at all/.test(warn));
 check('a second run cannot take the lock', node(['scripts/state.mjs', 'lock']).status === 0 && node(['scripts/state.mjs', 'lock']).status === 1);
 node(['scripts/state.mjs', 'unlock']);
 check('a save cannot be recorded under the wrong id', node(['scripts/state.mjs', 'done', 'x-999', 'https://x.com/someone/status/123']).status === 1);

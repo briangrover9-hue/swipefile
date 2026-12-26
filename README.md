@@ -130,7 +130,7 @@ To connect a project, run this from your library folder:
 npx swipefile link ~/code/my-app
 ```
 
-It adds a short section to that project's `AGENTS.md` pointing at your library, and makes sure Claude Code reads it through `CLAUDE.md`, so an agent working there knows to look. Running it again is safe.
+It adds a short section to that project's `AGENTS.md` pointing at your library, and makes sure Claude Code reads it through `CLAUDE.md`, so an agent working there knows to look. Running it again is safe. The note holds the library's full path on your machine, so run `link` again if you move the library. These notes are the only files Swipe File writes outside its own folder.
 
 ## What a sync does
 

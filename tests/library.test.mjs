@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { cleanUrl, idFor, extractUrls, frontMatter, paths, kindOf } from '../template/scripts/lib.mjs';
-import { pending, markDone, lock, loadState } from '../template/scripts/state.mjs';
+import { pending, markDone, lock, loadState, unreadableLines, tidyInbox } from '../template/scripts/state.mjs';
 import { pickVariant, summarize } from '../template/scripts/fetch-x.mjs';
 import { spacing, MAX_FRAMES } from '../template/scripts/frames.mjs';
 import { build, toCsv } from '../template/scripts/index.mjs';
@@ -23,6 +23,10 @@ test('one save gets one id however the link is spelled', () => {
   assert.equal(idFor('https://example.com/a?utm_source=x&id=7#top'), idFor('https://example.com/a?id=7'));
   assert.notEqual(idFor('https://example.com/a?id=7'), idFor('https://example.com/a?id=8'));
   assert.deepEqual(extractUrls('see https://example.com/page). and more'), ['https://example.com/page']);
+  for (const u of ['https://x.com/i/web/status/123456', 'https://fxtwitter.com/someone/status/123456', 'https://mobile.twitter.com/someone/status/123456', 'https://vxtwitter.com/someone/status/123456'])
+    assert.equal(idFor(u), 'x-123456', u);
+  assert.equal(idFor('https://Example.com/a/'), idFor('https://www.example.com/a'));
+  assert.notEqual(idFor('https://example.com/a'), idFor('https://example.com/a/b'));
 });
 
 test('pending skips what is done, comments and repeats; done clears the inbox line', () => {
@@ -37,6 +41,18 @@ test('pending skips what is done, comments and repeats; done clears the inbox li
   assert.deepEqual(list.map((i) => i.ref), ['https://example.com/two']);
   const inbox = fs.readFileSync(p.inbox, 'utf8');
   assert.ok(inbox.includes('# note') && !inbox.includes('status/1'));
+});
+
+test('the inbox reads bare links, reports lines it cannot read, and clears what is already filed', () => {
+  const p = paths(tmp());
+  fs.writeFileSync(p.inbox, '# header\nx.com/someone/status/55\nexample.com/page\njust some words\nhttps://example.com/done\n');
+  assert.deepEqual(pending(p).map((i) => i.id), ['x-55', idFor('https://example.com/page'), idFor('https://example.com/done')]);
+  assert.deepEqual(unreadableLines(p), ['just some words']);
+  markDone(p, idFor('https://example.com/done'), 'https://example.com/done');
+  fs.appendFileSync(p.inbox, '\nhttps://www.example.com/done/\n');
+  assert.equal(tidyInbox(p), 1);
+  const left = fs.readFileSync(p.inbox, 'utf8');
+  assert.ok(left.includes('just some words') && left.includes('# header') && !left.includes('example.com/done'));
 });
 
 test('a second run cannot take a fresh lock, and a stale lock is replaced', () => {

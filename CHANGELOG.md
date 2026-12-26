@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.3
+
+Fixes from a second newcomer run, which scored the experience 7 out of 10 with no blockers.
+
+- **One save under more spellings.** A post pasted as `x.com/i/web/status/...` or through a preview mirror such as fxtwitter, and a page pasted with and without its trailing slash or `www`, are now the same save.
+- **The inbox stays honest.** Links filed before are cleared from `inbox.txt`. A bare `x.com/...` with no `https://` is read as a link. A line that is not a link is reported in the briefing and left in place.
+- An empty pull says the library is thin and what to save to fix that.
+- A screenshot that only shows a relative age such as "2d" is no longer given a guessed date.
+- A page read from its text without its images is marked `viewed: partial`.
+- The briefing lists a playbook entry that gained a source, not only new entries.
+- The README says the notes written by `link` are the only files Swipe File writes outside its own folder, and that they hold a full path.
+- "1 note" and "1 save", not "1 notes".
+
 ## 0.1.2
 
 Fixes from a newcomer audit: a fresh agent followed only the public README from an empty folder and listed every place it had to guess.

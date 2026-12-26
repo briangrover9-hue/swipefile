@@ -42,7 +42,7 @@ export function build(p) {
   const lines = [
     '# Library index',
     '',
-    `${rows.length} notes. ${counts}.`,
+    `${rows.length} note${rows.length === 1 ? '' : 's'}. ${counts}.`,
     '',
     'When building, start with library/playbook.md. To find one save, search this file, then open only the notes',
     'that match: library/items/<id>/note.md.',
@@ -74,7 +74,7 @@ function main() {
   const { text, rows, problems } = build(p);
   fs.writeFileSync(p.index, text);
   fs.writeFileSync(path.join(p.lib, 'library.csv'), toCsv(rows));
-  console.log(`Index rebuilt: ${rows.length} notes. Spreadsheet: library/library.csv`);
+  console.log(`Index rebuilt: ${rows.length} note${rows.length === 1 ? '' : 's'}. Spreadsheet: library/library.csv`);
   problems.forEach((x) => console.log('problem  ' + x));
   return problems.length ? 1 : 0;
 }
