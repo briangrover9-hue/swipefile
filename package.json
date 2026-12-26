@@ -11,7 +11,7 @@
   "keywords": ["swipe-file", "ai-agents", "agent-skills", "claude-code", "cursor", "codex", "bookmarks", "read-later", "knowledge-base", "automation"],
   "bin": { "swipefile": "bin/install.mjs" },
   "files": ["bin/", "template/", "skills/", "README.md", "LICENSE", "!**/.DS_Store"],
-  "scripts": { "test": "node --test tests/*.test.mjs", "verify": "node scripts/verify.mjs" },
+  "scripts": { "test": "node --test", "verify": "node scripts/verify.mjs" },
   "repository": { "type": "git", "url": "git+https://github.com/briangrover9-hue/swipefile.git" },
   "homepage": "https://github.com/briangrover9-hue/swipefile",
   "engines": { "node": ">=20" }

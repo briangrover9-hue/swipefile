@@ -12,17 +12,22 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'swipefile-verify-'));
 let failed = 0;
-const sh = (cmd, args, cwd = ROOT) => spawnSync(cmd, args, { cwd, encoding: 'utf8' });
+const sh = (cmd, args, cwd = ROOT) => {
+  // npm is a script file on Windows, which cannot be started directly. Under `npm run`, npm says where its own code is.
+  if (cmd === 'npm' && process.env.npm_execpath) { args = [process.env.npm_execpath, ...args]; cmd = process.execPath; }
+  const r = spawnSync(cmd, args, { cwd, encoding: 'utf8' });
+  return r.error ? { status: 2, stdout: '', stderr: String(r.error.message) } : r;
+};
 const check = (name, ok, detail = '') => { if (!ok) failed += 1; console.log(`${ok ? 'pass' : 'FAIL'}  ${name}${detail ? '  (' + detail + ')' : ''}`); };
 const read = (f) => fs.readFileSync(f, 'utf8');
 
 // 1. Build
 const t = sh('npm', ['test']);
-check('unit tests', t.status === 0, (t.stdout.match(/pass (\d+)/) || [])[0] || '');
+check('unit tests', t.status === 0, (t.stdout.match(/pass (\d+)/) || [])[0] || t.stderr.slice(0, 200));
 const pack = sh('npm', ['pack', '--pack-destination', tmp]);
 const tarball = fs.readdirSync(tmp).find((f) => f.endsWith('.tgz'));
 check('npm pack', pack.status === 0 && Boolean(tarball), tarball || pack.stderr.slice(0, 120));
-const listed = sh('tar', ['-tzf', path.join(tmp, tarball || 'x')]).stdout;
+const listed = sh('tar', ['-tzf', tarball || 'x'], tmp).stdout;
 for (const need of ['package/bin/install.mjs', 'package/skills/swipefile/SKILL.md', 'package/template/skills/swipe-setup/SKILL.md', 'package/template/skills/swipe-sync/SKILL.md', 'package/template/skills/swipe-pull/SKILL.md', 'package/template/scripts/state.mjs', 'package/README.md', 'package/LICENSE'])
   check(`package ships ${need.replace('package/', '')}`, listed.includes(need));
 check('package ships nothing private', !/article|\.claude\/|scripts\/verify|tests\//.test(listed.replace(/package\/template\/scripts\//g, '')));
