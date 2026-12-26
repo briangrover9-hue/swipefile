@@ -87,7 +87,7 @@ It holds whatever you care about. Mine is about four parts working with AI agent
 
 | You save | How it gets opened |
 |---|---|
-| A post on X | Text, quoted post, photos and video are downloaded. Video is cut into frames the agent looks at. |
+| A post on X | Text, photos and video are downloaded, for every post when it's a thread. A quoted post, or the post it answers, comes with it. Video is cut into frames the agent looks at. |
 | An article, report or web page | Opened in a browser, screenshotted and read in full. |
 | A newsletter or long email | Read in full as one save. The links inside it are not filed one by one. |
 | A YouTube, Vimeo or Loom link | Captions are read when `yt-dlp` is installed. Downloading the video for frames is opt-in. |

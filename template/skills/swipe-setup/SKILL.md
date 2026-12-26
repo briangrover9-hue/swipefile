@@ -25,11 +25,13 @@ Offer the ways below and set up what they pick. All of them can be on at once.
 
 - **The inbox file (works for everyone).** They paste links into `inbox.txt`, one per line. A line of plain words is filed as a note to themselves. Nothing to connect.
 - **The inbox folder.** They drop screenshots, PDFs and other files into `inbox/`.
-- **Email to yourself.** They share a post to their own address, which is one tap on a phone, and newsletters they like can go to the same place. This needs an email connector the agent can search and read. Ask which search finds their saves and write it to `"email_query"` in the config. Two examples for Gmail: `from:me to:me` for anything sent to themselves, or `label:saved` for a label. Test the search once, read only, and show how many threads it finds.
+- **Email to yourself.** They share a post to their own address, which is one tap on a phone, and newsletters they like can go to the same place. This needs an email connector the agent can search and read. Ask which search finds their saves and write it to `"email_query"` in the config. Two examples for Gmail: `from:me to:me` for anything sent to themselves, or `label:saved` for a label. Test the search once over the last 7 days, read only, and show how many threads it finds.
+
+  If it is a work mailbox, or they email themselves more than saves, `from:me to:me` will also find private and work mail, and the notes would hold summaries of it. Say so, and offer a label instead: they label what they want filed, and `label:saved` finds only that.
 
 Say plainly that the sync only ever searches and reads email. It will not tidy their mailbox. If they want saves kept out of the inbox, they can make a mail filter themselves; in Gmail that is a filter on `from:me to:me` set to "Skip the Inbox" and "Apply the label". Newsletters they want filed can get the same label.
 
-If they save YouTube or Vimeo links, tell them `yt-dlp` lets the sync read captions, and ask whether it may also download those videos to cut frames. Write the answer to `"download_video"`.
+If they save YouTube or Vimeo links, check what doctor said about `yt-dlp` and pass on any problem it named. Tell them `yt-dlp` lets the sync read captions, and ask whether it may also download those videos to cut frames. Write the answer to `"download_video"`.
 
 ## Step 4: file one link together
 

@@ -6,7 +6,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { cleanUrl, idFor, extractUrls, frontMatter, paths, kindOf } from '../template/scripts/lib.mjs';
 import { pending, markDone, lock, loadState, tidyInbox } from '../template/scripts/state.mjs';
-import { pickVariant, summarize } from '../template/scripts/fetch-x.mjs';
+import { pickVariant, summarize, threadPosts, parentId } from '../template/scripts/fetch-x.mjs';
 import { spacing, MAX_FRAMES } from '../template/scripts/frames.mjs';
 import { build, toCsv } from '../template/scripts/index.mjs';
 import { init, link } from '../bin/install.mjs';
@@ -238,4 +238,16 @@ test('the command line: init then doctor', () => {
   fs.writeFileSync(path.join(root, 'library.config.json'), JSON.stringify({ building: ['a table'] }));
   assert.equal(spawnSync(process.execPath, [INSTALL, 'doctor', root], { encoding: 'utf8' }).status, 0);
   assert.equal(spawnSync(process.execPath, [INSTALL, 'bogus'], { encoding: 'utf8' }).status, 2);
+});
+
+test('a saved post brings its whole thread by the same author, and the post it answers', () => {
+  const by = (id, who, extra = {}) => ({ id, author: { screen_name: who }, ...extra });
+  const thread = [by('1', 'Ann'), by('2', 'ann'), by('9', 'someone'), by('3', 'Ann')];
+  assert.deepEqual(threadPosts({ status: thread[1], thread }).map((t) => t.id), ['1', '2', '3']);
+  assert.deepEqual(threadPosts({ status: thread[0], thread: [thread[0]] }).map((t) => t.id), ['1']);
+  assert.deepEqual(threadPosts({ tweet: thread[0] }).map((t) => t.id), ['1']);
+  assert.deepEqual(threadPosts({}), []);
+  assert.equal(parentId(by('5', 'Ann', { replying_to: { screen_name: 'Bo', status: '4' } })), '4');
+  assert.equal(parentId(by('5', 'Ann', { replying_to: { screen_name: 'ann', status: '4' } })), null);
+  assert.equal(parentId(by('5', 'Ann', { replying_to: null })), null);
 });

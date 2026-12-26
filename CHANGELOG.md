@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.5
+
+Fixes from testing saves by email, video, the one-file install and Windows.
+
+- **Threads on X are read in full.** Saving any post in a thread now fetches every post in it by that author, with all their photos and video. Before this, only the one saved post was fetched. If the thread cannot be checked, the note says so and is marked `partial`.
+- **A reply comes with the post it answers.**
+- **Email rules for a real mailbox.** Conversations with other people are left out, and anything unclear is named in the briefing. Setup warns that a search for mail to yourself will also find work and private mail, and offers a label.
+- **Video tools are checked properly.** `doctor` now says when `yt-dlp` is installed and cannot start, or is too old for YouTube. The sync skill has the exact download command and what to do when it fails.
+- The checks run on Windows as well as macOS and Linux.
+
 ## 0.1.4
 
 Fixes from a third newcomer run, which again scored 7 out of 10 with no blockers and confirmed every 0.1.3 fix held.

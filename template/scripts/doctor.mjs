@@ -22,9 +22,15 @@ function main() {
     ? note('ffmpeg is not installed. Photos and text still work; videos need it (macOS: brew install ffmpeg).')
     : ok('ffmpeg found');
 
-  spawnSync('yt-dlp', ['--version']).error
-    ? note('yt-dlp is not installed. It is optional: with it, YouTube and Vimeo saves get their captions read.')
-    : ok('yt-dlp found');
+  // --dump-user-agent makes yt-dlp read its settings file and quit, so a setting it cannot use shows up here.
+  const yt = spawnSync('yt-dlp', ['--dump-user-agent'], { encoding: 'utf8' });
+  const ver = yt.error ? '' : spawnSync('yt-dlp', ['--version'], { encoding: 'utf8' }).stdout.trim();
+  const [y, m, d] = ver.split('.').map(Number);
+  const days = y ? Math.round((Date.now() - Date.UTC(y, m - 1, d)) / 86400000) : 0;
+  if (yt.error) note('yt-dlp is not installed. It is optional: with it, YouTube and Vimeo saves get their captions read.');
+  else if (yt.status !== 0) note('yt-dlp is installed and does not start: ' + ((yt.stderr || '').split(/\r?\n/).find((l) => /error/i.test(l)) || 'unknown error').trim());
+  else if (days > 90) note(`yt-dlp is ${days} days old. YouTube often refuses old copies, so update it if you save videos.`);
+  else ok('yt-dlp found');
 
   const cfg = readJSON(p.config, null);
   if (!cfg) fix('library.config.json is missing or is not valid JSON');

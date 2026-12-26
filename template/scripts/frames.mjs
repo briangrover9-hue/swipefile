@@ -29,7 +29,7 @@ function main() {
     console.error('ffmpeg and ffprobe are not installed. Install ffmpeg (macOS: brew install ffmpeg), then run this again.');
     return 2;
   }
-  const videos = fs.readdirSync(dir).filter((f) => /\.(mp4|mov|webm)$/i.test(f)).sort();
+  const videos = fs.readdirSync(dir).filter((f) => /\.(mp4|m4v|mov|webm|mkv)$/i.test(f)).sort();
   const report = [];
   for (const file of videos) {
     const probe = run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file], dir);

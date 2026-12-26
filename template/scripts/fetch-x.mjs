@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// Fetch one X post: its text, the post it quotes, and its media.
+// Fetch one X post: its text, the rest of its thread, the post it quotes or answers, and all their media.
 //
 //   node scripts/fetch-x.mjs <url or status id> [--max-mb 150] [--root <folder>]
 //
 // x.com refuses automated clients, so the text and media links come from the public FxTwitter API
-// (api.fxtwitter.com), which is sent the status id and nothing else. Photos are saved at original size and
+// (api.fxtwitter.com), which is sent the status id and nothing else. When the post is part of a thread by the same
+// author, every post in the thread is fetched, whichever one was saved. Photos are saved at original size and
 // videos at the largest size whose short side is 720 px or less. A file over --max-mb is skipped and listed.
 // Writes library/items/x-<id>/post.json plus the media files. Exit codes: 0 pass, 1 fail, 2 could not run.
 import fs from 'node:fs';
@@ -45,6 +46,28 @@ export function summarize(tweet) {
   return out;
 }
 
+// The posts that belong to this save, in order: the author's whole thread, or just the one post.
+export function threadPosts(data) {
+  const main = data.status || data.tweet;
+  if (!main) return [];
+  const who = (x) => String((x.author && x.author.screen_name) || '').toLowerCase();
+  const mine = (data.thread || []).filter((x) => x && x.id && who(x) === who(main));
+  return mine.length > 1 && mine.some((x) => x.id === main.id) ? mine : [main];
+}
+
+// The post this one answers, when somebody else wrote it.
+export function parentId(first) {
+  const r = first.replying_to;
+  const id = r && typeof r === 'object' ? r.status : first.replying_to_status;
+  const handle = String((r && typeof r === 'object' ? r.screen_name : r) || '').toLowerCase();
+  return id && handle !== String(first.author.screen_name).toLowerCase() ? String(id) : null;
+}
+
+async function api(route) {
+  const res = await fetch('https://api.fxtwitter.com/' + route, { headers: { 'user-agent': UA } });
+  return res.json().catch(() => null);
+}
+
 async function download(url, file, maxBytes) {
   const res = await fetch(url, { headers: { 'user-agent': UA } });
   if (!res.ok) return { ok: false, why: 'http ' + res.status };
@@ -66,35 +89,46 @@ async function main() {
   const p = paths(rootFrom());
   const dir = path.join(p.items, 'x-' + id);
 
-  let data;
+  let data; let threadRead = true;
   try {
-    const res = await fetch(`https://api.fxtwitter.com/status/${id}`, { headers: { 'user-agent': UA } });
-    data = await res.json();
+    data = await api(`2/thread/${id}`).catch(() => null);
+    if (!data || !(data.status || data.tweet)) { threadRead = false; data = await api(`status/${id}`); }
   } catch (e) { console.error('Could not reach api.fxtwitter.com: ' + e.message); return 2; }
-  if (!data || !data.tweet) { console.error(`No post came back for ${id} (${data && data.message ? data.message : 'unknown'}). It may be deleted or private.`); return 1; }
+  const posts = data ? threadPosts(data) : [];
+  if (!posts.length) { console.error(`No post came back for ${id} (${data && data.message ? data.message : 'unknown'}). It may be deleted or private.`); return 1; }
 
   fs.mkdirSync(dir, { recursive: true });
-  const post = summarize(data.tweet);
-  const media = data.tweet.media || {};
-  let n = 0;
-  for (const photo of media.photos || []) {
-    n += 1;
-    const ext = (photo.url.match(/\.(jpe?g|png|webp|gif)/i) || [, 'jpg'])[1].toLowerCase();
-    const name = `photo_${String(n).padStart(2, '0')}.${ext}`;
-    const r = await download(photo.url, path.join(dir, name), maxBytes);
-    post.media.push({ type: 'photo', file: r.ok ? name : null, width: photo.width, height: photo.height, skipped: r.ok ? undefined : r.why });
+  const post = summarize(data.status || data.tweet);
+  if (posts.length > 1) post.thread = posts.map((t, i) => ({ part: i + 1, id: t.id, url: t.url, text: t.text || '', quote: summarize(t).quote }));
+  const pid = parentId(posts[0]);
+  if (pid) {
+    const parent = await api(`status/${pid}`).catch(() => null);
+    if (parent && parent.tweet) { const s = summarize(parent.tweet); post.in_reply_to = { url: s.url, author: s.author, text: s.text }; }
   }
-  n = 0;
-  for (const video of media.videos || []) {
-    n += 1;
-    const pick = pickVariant(video);
-    const name = `video_${String(n).padStart(2, '0')}.mp4`;
-    const r = pick ? await download(pick.url, path.join(dir, name), maxBytes) : { ok: false, why: 'no mp4 offered' };
-    post.media.push({ type: video.type === 'gif' ? 'gif' : 'video', file: r.ok ? name : null, seconds: video.duration, short_side: pick && pick.short, skipped: r.ok ? undefined : r.why });
+
+  let photos = 0; let videos = 0;
+  for (const [i, t] of posts.entries()) {
+    const media = t.media || {};
+    const where = posts.length > 1 ? { part: i + 1 } : {};
+    for (const photo of media.photos || []) {
+      photos += 1;
+      const ext = (photo.url.match(/\.(jpe?g|png|webp|gif)/i) || [, 'jpg'])[1].toLowerCase();
+      const name = `photo_${String(photos).padStart(2, '0')}.${ext}`;
+      const r = await download(photo.url, path.join(dir, name), maxBytes);
+      post.media.push({ type: 'photo', ...where, file: r.ok ? name : null, width: photo.width, height: photo.height, skipped: r.ok ? undefined : r.why });
+    }
+    for (const video of media.videos || []) {
+      videos += 1;
+      const pick = pickVariant(video);
+      const name = `video_${String(videos).padStart(2, '0')}.mp4`;
+      const r = pick ? await download(pick.url, path.join(dir, name), maxBytes) : { ok: false, why: 'no mp4 offered' };
+      post.media.push({ type: video.type === 'gif' ? 'gif' : 'video', ...where, file: r.ok ? name : null, seconds: video.duration, short_side: pick && pick.short, skipped: r.ok ? undefined : r.why });
+    }
   }
+  if (!threadRead) post.thread_checked = false;
   writeJSON(path.join(dir, 'post.json'), post);
   const bytes = post.media.filter((m) => m.file).reduce((sum, m) => sum + fs.statSync(path.join(dir, m.file)).size, 0);
-  console.log(JSON.stringify({ dir, photos: (media.photos || []).length, videos: (media.videos || []).length, skipped: post.media.filter((m) => m.skipped).length, mb: +(bytes / 1048576).toFixed(1), has_quote: Boolean(post.quote) }, null, 2));
+  console.log(JSON.stringify({ dir, posts: posts.length, thread_checked: threadRead, photos, videos, skipped: post.media.filter((m) => m.skipped).length, mb: +(bytes / 1048576).toFixed(1), has_quote: posts.some((t) => t.quote), is_reply: Boolean(pid) }, null, 2));
   return 0;
 }
 
