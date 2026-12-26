@@ -1,5 +1,7 @@
 # Swipe File
 
+[![npm](https://img.shields.io/npm/v/swipefile)](https://www.npmjs.com/package/swipefile) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 Your favorite ideas, on hand when you build.
 
 
@@ -13,11 +15,27 @@ Ad writers have had a name for this habit for a long time. A swipe file is the f
 
 The old ones worked because their owners went back through them by hand. Most of us save and never look again. This is a swipe file your agent reads for you: it opens every save, sorts out the ideas worth using, and brings them back when you build. Like any good swipe file, it's for learning how something was made, and every note links back to the person who made it.
 
-## Start
+## Install
+
+Pick whichever is easiest. Each one sets up the same thing, and each needs Node 20 or newer.
+
+**Ask your agent.** Paste this into the chat in Claude Code, Cursor or Codex:
+
+```
+Install Swipe File by running npx swipefile init my-swipe-file, then run npx swipefile doctor my-swipe-file and tell me the result.
+```
+
+**Run it yourself.**
 
 ```bash
 npx swipefile init my-swipe-file
 ```
+
+**Download the one skill.** Put [`skills/swipefile/SKILL.md`](skills/swipefile/SKILL.md) in your skills folder (`~/.claude/skills/swipefile/` for Claude Code), then say "set up a swipe file."
+
+**Clone.** Clone this repository and run `node bin/install.mjs init path/to/my-swipe-file`.
+
+## First run
 
 Open `my-swipe-file` in your agent and say:
 
@@ -25,9 +43,7 @@ Open `my-swipe-file` in your agent and say:
 set up my swipe file
 ```
 
-Setup asks what you're building right now and how you save. It files one save with you so you can see the result, explains how to run it every day, and connects the projects where you build.
-
-Prefer one file to a command? Download [`skills/swipefile/SKILL.md`](skills/swipefile/SKILL.md), drop it into your agent's skills folder, and say "set up a swipe file."
+Setup asks what you're building right now and how you save. It files one save with you so you can see the result, explains how to run it every day, and connects the projects where you build. Until you've told it what you're building, `doctor` reports that as the one thing to fix.
 
 It holds whatever you care about. Mine is about four parts working with AI agents, three parts design, and the rest marketing, product and my own industry.
 
