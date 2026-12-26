@@ -44,7 +44,7 @@ Then say that a library with one save has little to offer yet, and suggest they 
 Explain the choices and let them pick. Do not create a schedule without a clear yes.
 
 - **In the Claude desktop app:** ask Claude to create a scheduled task that runs the `swipe-sync` skill in this folder each morning. Then open the task, choose Edit, and set its permission mode so it does not stop to ask before running a command. A scheduled run that waits for a click will sit there until someone notices.
-- **With cron or another scheduler:** run the agent's command-line mode from this folder with the prompt `Run the swipe-sync skill.`
+- **With cron or another scheduler:** run the agent's command-line mode from this folder with the prompt `Run the swipe-sync skill.` Two things have to be true first, or the run fails with nobody there to see it: the command-line agent is signed in (for Claude Code, `claude auth status` says so), and the owner has opened this folder in it once and accepted the trust question. Until then Claude Code ignores this folder's allow rules. Run it once by hand and check that `library/briefing.md` has today's date.
 - **By hand:** type "sync my swipe file" whenever they have saved a few things.
 
 The installer added an allow rule for this folder's own scripts to `.claude/settings.json`, so those commands do not prompt. Say that it did, and that they can delete the rule if they would rather approve each run.

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Setup and the README say what a scheduler needs first: a signed-in command-line agent, and the folder opened and trusted once.
+
 ## 0.1.5
 
 Fixes from testing saves by email, video, the one-file install and Windows.

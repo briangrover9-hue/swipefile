@@ -146,7 +146,7 @@ It saves its place after every item. A run that gets cut off loses one save at m
 ## Running it every day
 
 - **Claude desktop app:** ask Claude to create a scheduled task that runs the `swipe-sync` skill in your library folder each morning. Then open the task, choose Edit, and set its permission mode so it doesn't stop to ask before running a command.
-- **Any scheduler:** run your agent's command-line mode from the library folder with the prompt `Run the swipe-sync skill.`
+- **Any scheduler:** run your agent's command-line mode from the library folder with the prompt `Run the swipe-sync skill.` Open the folder in that agent once first, sign in, and accept the trust question. Claude Code ignores the folder's allow rules until you do.
 - **By hand:** say "sync my swipe file" when you've saved a few things.
 
 That permission step matters. My own routine sat waiting for an approval click for two weeks of mornings before I noticed, because later runs kept catching up. The installer allows this folder's own scripts to run without a prompt (`.claude/settings.json`); pass `--no-allow` to skip that. Either way, read your run history once in the first week.
