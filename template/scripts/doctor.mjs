@@ -28,7 +28,7 @@ function main() {
   const [y, m, d] = ver.split('.').map(Number);
   const days = y ? Math.round((Date.now() - Date.UTC(y, m - 1, d)) / 86400000) : 0;
   if (yt.error) note('yt-dlp is not installed. It is optional: with it, YouTube and Vimeo saves get their captions read.');
-  else if (yt.status !== 0) note('yt-dlp is installed and does not start: ' + ((yt.stderr || '').split(/\r?\n/).find((l) => /error/i.test(l)) || 'unknown error').trim());
+  else if (yt.status !== 0) note('yt-dlp is installed and does not start: ' + ((yt.stderr || '').split(/\r?\n/).find((l) => /error/i.test(l)) || 'unknown error').trim() + '. This only affects YouTube and Vimeo saves. Updating yt-dlp usually fixes it; if not, its own settings file has a line it cannot use.');
   else if (days > 90) note(`yt-dlp is ${days} days old. YouTube often refuses old copies, so update it if you save videos.`);
   else ok('yt-dlp found');
 

@@ -8,6 +8,7 @@ Fixes from testing saves by email, video, the one-file install and Windows.
 - **A reply comes with the post it answers.**
 - **Email rules for a real mailbox.** Conversations with other people are left out, and anything unclear is named in the briefing. Setup warns that a search for mail to yourself will also find work and private mail, and offers a label.
 - **Video tools are checked properly.** `doctor` now says when `yt-dlp` is installed and cannot start, or is too old for YouTube. The sync skill has the exact download command and what to do when it fails.
+- The index lists Adopt ideas ahead of Adapt ones.
 - The checks run on Windows as well as macOS and Linux.
 
 ## 0.1.4

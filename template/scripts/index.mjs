@@ -37,7 +37,7 @@ export function build(p) {
   for (const r of best) (byCategory[cell(r.category) || 'uncategorized'] ||= []).push(r);
   const worth = Object.keys(byCategory).sort().flatMap((c) => [
     `### ${c}`,
-    ...byCategory[c].sort((a, b) => a.verdict.localeCompare(b.verdict)).map((r) => `- ${cell(r.title)} (${r.verdict}, ${r.id}): ${cell(r.idea || r.technique)}`),
+    ...byCategory[c].sort((a, b) => VERDICTS.indexOf(a.verdict) - VERDICTS.indexOf(b.verdict)).map((r) => `- ${cell(r.title)} (${r.verdict}, ${r.id}): ${cell(r.idea || r.technique)}`),
     '',
   ]);
 
